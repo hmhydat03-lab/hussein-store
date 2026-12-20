@@ -8,3 +8,14 @@ const supabaseClient = window.supabase.createClient(
 );
 
 console.log("HUSSEIN STORE connected to Supabase!");
+supabaseClient
+  .from("submissions")
+  .select("id")
+  .limit(1)
+  .then(({ data, error }) => {
+    if (error) {
+      console.error("Database error:", error.message);
+    } else {
+      console.log("Database connected successfully!", data);
+    }
+  });
