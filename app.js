@@ -25,6 +25,9 @@ const loginBtn = document.getElementById("loginBtn");
 const signupBtn = document.getElementById("signupBtn");
 const authMessage = document.getElementById("authMessage");
 
+if (!loginBtn || !signupBtn || !authMessage) {
+  console.error("Login elements not found!");
+} else {
 function showAuthMessage(message) {
   authMessage.textContent = message;
 }
@@ -80,3 +83,4 @@ loginBtn.addEventListener("click", async () => {
 
   showAuthMessage("أهلاً بك! تم تسجيل الدخول بنجاح.");
 });
+  }
