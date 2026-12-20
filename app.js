@@ -19,3 +19,64 @@ supabaseClient
       console.log("Database connected successfully!", data);
     }
   });
+// تسجيل الدخول وإنشاء حساب جديد
+
+const loginBtn = document.getElementById("loginBtn");
+const signupBtn = document.getElementById("signupBtn");
+const authMessage = document.getElementById("authMessage");
+
+function showAuthMessage(message) {
+  authMessage.textContent = message;
+}
+
+signupBtn.addEventListener("click", async () => {
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+
+  if (!email || !password) {
+    showAuthMessage("أدخل البريد الإلكتروني وكلمة المرور");
+    return;
+  }
+
+  showAuthMessage("جاري إنشاء الحساب...");
+
+  const { data, error } = await supabaseClient.auth.signUp({
+    email: email,
+    password: password
+  });
+
+  if (error) {
+    showAuthMessage(error.message);
+    return;
+  }
+
+  if (data.session) {
+    showAuthMessage("تم إنشاء الحساب بنجاح!");
+  } else {
+    showAuthMessage("تم إنشاء الحساب! افحص بريدك الإلكتروني لتأكيد الحساب.");
+  }
+});
+
+loginBtn.addEventListener("click", async () => {
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+
+  if (!email || !password) {
+    showAuthMessage("أدخل البريد الإلكتروني وكلمة المرور");
+    return;
+  }
+
+  showAuthMessage("جاري تسجيل الدخول...");
+
+  const { data, error } = await supabaseClient.auth.signInWithPassword({
+    email: email,
+    password: password
+  });
+
+  if (error) {
+    showAuthMessage(error.message);
+    return;
+  }
+
+  showAuthMessage("أهلاً بك! تم تسجيل الدخول بنجاح.");
+});
