@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HUSSEIN STORE</title><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><a class="brand" href="#home">HUSSEIN <span>STORE</span></a><nav><a href="#home">الرئيسية</a><a href="#categories">الأقسام</a><a href="#upload">أضف محتوى</a></nav><button class="login" onclick="alert('سيتم تفعيل الحسابات في المرحلة التالية')">دخول</button></header>
+<main id="home">
+<section class="hero"><div class="eyebrow">كل شيء تحبه، في مكان واحد</div><h1>اكتشف. شارك.<br><em>حمّل واستمتع.</em></h1><p>منصة HUSSEIN STORE للألعاب والتطبيقات والصور والفيديوهات.</p><a class="cta" href="#categories">استكشف المحتوى <b>←</b></a><div class="orb orb1"></div><div class="orb orb2"></div></section>
+<section class="section" id="categories"><div class="section-head"><div><small>تصفّح حسب اهتمامك</small><h2>الأقسام الرئيسية</h2></div></div><div class="grid">
+<a class="tile game" href="#upload"><div class="symbol">🎮</div><h3>الألعاب</h3><p>اكتشف ألعاب جديدة</p><span>استكشف القسم ←</span></a>
+<a class="tile apps" href="#upload"><div class="symbol">📱</div><h3>التطبيقات</h3><p>تطبيقات وأدوات مفيدة</p><span>استكشف القسم ←</span></a>
+<a class="tile photos" href="#upload"><div class="symbol">🖼️</div><h3>الصور</h3><p>صور وخلفيات متنوعة</p><span>استكشف القسم ←</span></a>
+<a class="tile videos" href="#upload"><div class="symbol">🎬</div><h3>الفيديوهات</h3><p>شاهد وشارك الفيديوهات</p><span>استكشف القسم ←</span></a>
+</div></section>
+<section class="section discover"><div class="section-head"><div><small>ابحث عمّا تريد</small><h2>استكشف المتجر</h2></div></div><input id="search" class="search" placeholder="ابحث عن لعبة، تطبيق، صورة أو فيديو..." oninput="filterCards()"><div class="empty" id="empty"><div>✦</div><h3>المتجر جاهز لاستقبال المحتوى</h3><p>أول ما تتم إضافة منشورات معتمدة، ستظهر هنا.</p></div><div id="results" class="results"></div></section>
+<section class="upload" id="upload"><div><small>شاركنا اكتشافاتك</small><h2>عندك شيء مميز؟<br>شاركه مع الجميع.</h2><p>أرسل محتواك ليتم مراجعته قبل ظهوره للزوار.</p></div><div class="upload-card"><div class="upload-icon">＋</div><h3>إضافة محتوى جديد</h3><p>رفع صور وفيديوهات، أو مشاركة رابط لعبة أو تطبيق.</p><button onclick="document.getElementById('notice').showModal()">ابدأ الإضافة</button></div></section>
+</main><footer><b>HUSSEIN STORE</b><span>منصة مشاركة المحتوى</span><small>© 2026 HUSSEIN STORE</small></footer>
+<dialog id="notice"><button class="close" onclick="document.getElementById('notice').close()">✕</button><h3>إضافة محتوى</h3><p>هذه نسخة التصميم الأولية. سنفعّل رفع الملفات والحسابات وقاعدة البيانات بعد ربط الخادم.</p><button onclick="document.getElementById('notice').close()">تمام</button></dialog>
+<script>function filterCards(){const q=document.getElementById('search').value.trim();document.getElementById('empty').style.display=q?'none':'block';document.getElementById('results').innerHTML=q?'<p class="no-match">لا توجد منشورات حالياً. جرّب لاحقاً بعد إضافة المحتوى.</p>':''}</script>
+</body></html>
