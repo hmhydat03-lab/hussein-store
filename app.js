@@ -1,6 +1,6 @@
+const SUPABASE_URL = "https://dkimvglwmgzmnmsplwbh.supabase.co";
 
-const SUPABASE_URL = "sb_publishable_X4ay8FxO-ZlI8-YYPr-qzA_8Urvqcjw";
-const SUPABASE_KEY = "https://dkimvglwmgzmnmsplwbh.supabase.co/rest/v1/";
+const SUPABASE_KEY = "sb_publishable_X4ay8FxO-ZlI8-YYPr-qzA_8Urvqcjw";
 
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
@@ -8,4 +8,3 @@ const supabaseClient = window.supabase.createClient(
 );
 
 console.log("HUSSEIN STORE connected to Supabase!");
-
