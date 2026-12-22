@@ -84,3 +84,47 @@ loginBtn.addEventListener("click", async () => {
   showAuthMessage("أهلاً بك! تم تسجيل الدخول بنجاح.");
 });
   }
+// إرسال المحتوى إلى قاعدة البيانات
+const addContentForm = document.getElementById("addContentForm");
+
+if (addContentForm) {
+  addContentForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const title = document.getElementById("contentTitle").value.trim();
+    const description = document.getElementById("contentDescription").value.trim();
+    const category = document.getElementById("contentType").value;
+
+    if (!title || !description || !category) {
+      alert("يرجى تعبئة جميع الحقول المطلوبة.");
+      return;
+    }
+
+    const { data: { user }, error: userError } =
+      await supabaseClient.auth.getUser();
+
+    if (userError || !user) {
+      alert("يجب تسجيل الدخول أولاً لإرسال المحتوى.");
+      return;
+    }
+
+    const { error } = await supabaseClient
+      .from("submissions")
+      .insert({
+        title: title,
+        description: description,
+        category: category,
+        user_id: user.id,
+        status: "pending"
+      });
+
+    if (error) {
+      alert("حدث خطأ أثناء الإرسال: " + error.message);
+      return;
+    }
+
+    alert("تم إرسال المحتوى بنجاح، وهو الآن بانتظار المراجعة.");
+    addContentForm.reset();
+    document.getElementById("notice").close();
+  });
+}
