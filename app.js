@@ -135,6 +135,10 @@ if (file) {
         title: title,
         description: description,
         category: category,
+        category: category,
+storage_path: filePath,
+user_id: user.id,
+status: "pending"
         user_id: user.id,
         status: "pending"
       });
