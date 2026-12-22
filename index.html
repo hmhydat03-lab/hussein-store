@@ -371,5 +371,22 @@ document.getElementById("resetFont").addEventListener("click", function () {
 
 updateFontSize();
 </script>
+  <script>
+const settingsToggle = document.getElementById("settingsToggle");
+
+const settingsElements = [
+  document.getElementById("themeSwitcher"),
+  document.getElementById("colorSettings"),
+  document.getElementById("fontSettings")
+];
+
+settingsToggle.addEventListener("click", function () {
+  settingsElements.forEach(element => {
+    if (element) {
+      element.hidden = !element.hidden;
+    }
+  });
+});
+</script>
 </body>
 </html>
