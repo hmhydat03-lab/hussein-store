@@ -165,10 +165,27 @@ async function loadApprovedImages() {
   }
 
   const section = document.createElement("section");
-  section.innerHTML = "<h2>الصور المعتمدة</h2>";
-  section.style.padding = "20px";
+  section.id = "approvedImages";
+
+  section.innerHTML = `
+    <h2 style="text-align:center; margin-bottom:25px;">
+      الصور المعتمدة
+    </h2>
+  `;
+
+  section.style.padding = "30px 15px";
+
+  const grid = document.createElement("div");
+  grid.style.display = "grid";
+  grid.style.gridTemplateColumns =
+    "repeat(auto-fit, minmax(220px, 1fr))";
+  grid.style.gap = "20px";
+  grid.style.maxWidth = "1100px";
+  grid.style.margin = "auto";
 
   for (const item of data) {
+    if (!item.storage_path) continue;
+
     const { data: file, error: fileError } =
       await supabaseClient.storage
         .from("community-content")
@@ -180,21 +197,30 @@ async function loadApprovedImages() {
     }
 
     const card = document.createElement("div");
-    const image = document.createElement("img");
-    const title = document.createElement("h3");
-    const description = document.createElement("p");
+    card.style.padding = "12px";
+    card.style.borderRadius = "14px";
+    card.style.background = "#ffffff";
+    card.style.boxShadow = "0 3px 12px rgba(0,0,0,0.12)";
 
+    const image = document.createElement("img");
     image.src = file.signedUrl;
     image.alt = item.title;
-    image.style.width = "200px";
+    image.style.width = "100%";
+    image.style.aspectRatio = "4 / 3";
+    image.style.objectFit = "cover";
+    image.style.borderRadius = "10px";
 
+    const title = document.createElement("h3");
     title.textContent = item.title;
+
+    const description = document.createElement("p");
     description.textContent = item.description || "";
 
     card.append(image, title, description);
-    section.appendChild(card);
+    grid.appendChild(card);
   }
 
+  section.appendChild(grid);
   document.body.appendChild(section);
 }
 
