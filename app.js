@@ -108,7 +108,28 @@ if (addContentForm) {
       return;
     }
 
-    const { error } = await supabaseClient
+   const file = document.getElementById("contentFile").files[0];
+let filePath = null;
+
+if (file) {
+  if (file.size > 50 * 1024 * 1024) {
+    alert("حجم الملف أكبر من 50 ميجابايت.");
+    return;
+  }
+
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+  const uniqueName = `${Date.now()}-${safeName}`;
+  filePath = `${user.id}/${uniqueName}`;
+
+  const { error: uploadError } = await supabaseClient.storage
+    .from("community-content")
+    .upload(filePath, file, { upsert: false });
+
+  if (uploadError) {
+    alert("فشل رفع الملف: " + uploadError.message);
+    return;
+  }
+} const { error } = await supabaseClient
       .from("submissions")
       .insert({
         title: title,
