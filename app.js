@@ -149,4 +149,53 @@ addContentForm.reset();
 document.getElementById("notice").close();
 
   });
-}    
+}   
+
+async function loadApprovedImages() {
+  const { data, error } = await supabaseClient
+    .from("submissions")
+    .select("title, description, storage_path")
+    .eq("status", "approved")
+    .eq("category", "photos")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("خطأ في جلب الصور:", error);
+    return;
+  }
+
+  const section = document.createElement("section");
+  section.innerHTML = "<h2>الصور المعتمدة</h2>";
+  section.style.padding = "20px";
+
+  for (const item of data) {
+    const { data: file, error: fileError } =
+      await supabaseClient.storage
+        .from("community-content")
+        .createSignedUrl(item.storage_path, 3600);
+
+    if (fileError) {
+      console.error(fileError);
+      continue;
+    }
+
+    const card = document.createElement("div");
+    const image = document.createElement("img");
+    const title = document.createElement("h3");
+    const description = document.createElement("p");
+
+    image.src = file.signedUrl;
+    image.alt = item.title;
+    image.style.width = "200px";
+
+    title.textContent = item.title;
+    description.textContent = item.description || "";
+
+    card.append(image, title, description);
+    section.appendChild(card);
+  }
+
+  document.body.appendChild(section);
+}
+
+loadApprovedImages();
