@@ -294,3 +294,35 @@ async function loadApprovedLinks() {
 }
 
 loadApprovedLinks();
+// نظام المفضلة ❤️
+function getFavorites() {
+  return JSON.parse(localStorage.getItem("husseinFavorites") || "[]");
+}
+
+function toggleFavorite(itemId, button) {
+  let favorites = getFavorites();
+
+  if (favorites.includes(itemId)) {
+    favorites = favorites.filter(id => id !== itemId);
+    button.textContent = "🤍";
+  } else {
+    favorites.push(itemId);
+    button.textContent = "❤️";
+  }
+
+  localStorage.setItem("husseinFavorites", JSON.stringify(favorites));
+}
+
+function createFavoriteButton(itemId) {
+  const button = document.createElement("button");
+  const favorites = getFavorites();
+
+  button.textContent = favorites.includes(itemId) ? "❤️" : "🤍";
+  button.title = "إضافة إلى المفضلة";
+
+  button.addEventListener("click", function () {
+    toggleFavorite(itemId, button);
+  });
+
+  return button;
+}
