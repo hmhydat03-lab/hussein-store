@@ -132,24 +132,10 @@ if (file) {
 } const { error } = await supabaseClient
       .from("submissions")
       .insert({
-        title: title,
-        description: description,
-        category: category,
-        category: category,
-storage_path: filePath,
-user_id: user.id,
-status: "pending"
-        user_id: user.id,
-        status: "pending"
-      });
-
-    if (error) {
-      alert("حدث خطأ أثناء الإرسال: " + error.message);
-      return;
-    }
-
-    alert("تم إرسال المحتوى بنجاح، وهو الآن بانتظار المراجعة.");
-    addContentForm.reset();
-    document.getElementById("notice").close();
-  });
-}
+  title: title,
+  description: description,
+  category: category,
+  storage_path: filePath,
+  user_id: user.id,
+  status: "pending"
+});
