@@ -26,3 +26,40 @@ body.dark-mode select {
 body.dark-mode a {
   color: #80bfff;
 }
+:root {
+  --main-color: #2563eb;
+}
+
+button,
+nav a,
+.section h2 {
+  transition: 0.3s ease;
+}
+
+.theme-blue {
+  --main-color: #2563eb;
+}
+
+.theme-green {
+  --main-color: #16a34a;
+}
+
+.theme-purple {
+  --main-color: #9333ea;
+}
+
+.theme-red {
+  --main-color: #dc2626;
+}
+
+button {
+  accent-color: var(--main-color);
+}
+
+body {
+  --accent-color: var(--main-color);
+}
+
+body button:not(#themeSwitcher):not(#languageSwitcher) {
+  border-color: var(--accent-color);
+}
