@@ -27,7 +27,15 @@
 
 <body>
 <button id="themeSwitcher">🌙 الوضع الداكن</button>
-
+<div id="colorSettings" style="position:fixed; top:65px; left:15px; z-index:9999; background:white; padding:10px; border-radius:10px;">
+  <label for="colorSwitcher">🎨 لون الموقع:</label>
+  <select id="colorSwitcher">
+    <option value="blue">أزرق</option>
+    <option value="green">أخضر</option>
+    <option value="purple">بنفسجي</option>
+    <option value="red">أحمر</option>
+  </select>
+</div>
 <button id="languageSwitcher" type="button">English 🇬🇧</button>
 
 <header class="top">
@@ -304,6 +312,28 @@ themeSwitcher.addEventListener("click", function () {
     : "🌙 الوضع الداكن";
 
   localStorage.setItem("husseinStoreTheme", isDark ? "dark" : "light");
+});
+</script>
+  <script>
+const colorSwitcher = document.getElementById("colorSwitcher");
+
+function setSiteColor(color) {
+  document.body.classList.remove(
+    "theme-blue", "theme-green", "theme-purple", "theme-red"
+  );
+
+  document.body.classList.add("theme-" + color);
+
+  localStorage.setItem("husseinStoreColor", color);
+}
+
+const savedColor = localStorage.getItem("husseinStoreColor") || "blue";
+
+colorSwitcher.value = savedColor;
+setSiteColor(savedColor);
+
+colorSwitcher.addEventListener("change", function () {
+  setSiteColor(this.value);
 });
 </script>
 </body>
