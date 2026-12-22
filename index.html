@@ -1,4 +1,4 @@
-
+```html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -9,40 +9,105 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-#languageSwitcher {
+#settingsToggle {
   position: fixed;
   top: 15px;
   left: 15px;
-  z-index: 9999;
-  padding: 10px 15px;
-  border-radius: 10px;
+  z-index: 10001;
+  padding: 11px 16px;
   border: none;
+  border-radius: 10px;
   background: #222;
   color: white;
   cursor: pointer;
   font-weight: bold;
 }
+
+#settingsPanel {
+  position: fixed;
+  top: 65px;
+  left: 15px;
+  z-index: 10000;
+  width: 220px;
+  padding: 15px;
+  border-radius: 14px;
+  background: white;
+  color: #222;
+  box-shadow: 0 4px 18px rgba(0,0,0,.2);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+#settingsPanel[hidden] {
+  display: none;
+}
+
+#settingsPanel button,
+#settingsPanel select {
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  cursor: pointer;
+}
+
+#settingsPanel label {
+  font-weight: bold;
+}
+
+#fontSettings {
+  display: flex;
+  gap: 6px;
+}
+
+#fontSettings button {
+  flex: 1;
+}
+
+body.dark-mode #settingsPanel {
+  background: #252525;
+  color: white;
+}
+
+body.dark-mode #settingsPanel select {
+  background: #333;
+  color: white;
+  border-color: #555;
+}
 </style>
 </head>
 
 <body>
-<button id="settingsToggle">⚙️ الإعدادات</button>
-<button id="themeSwitcher">🌙 الوضع الداكن</button>
-<div id="fontSettings" style="position:fixed; top:115px; left:15px; z-index:9999; background:white; padding:10px; border-radius:10px;">
-<button id="increaseFont">A+</button>
-<button id="decreaseFont">A-</button>
-<button id="resetFont">إعادة</button>
+
+<button id="settingsToggle" type="button">⚙️ الإعدادات</button>
+
+<div id="settingsPanel" hidden>
+
+  <button id="themeSwitcher" type="button">🌙 الوضع الداكن</button>
+
+  <div>
+    <label for="colorSwitcher">🎨 لون الموقع</label>
+    <select id="colorSwitcher">
+      <option value="blue">أزرق</option>
+      <option value="green">أخضر</option>
+      <option value="purple">بنفسجي</option>
+      <option value="red">أحمر</option>
+    </select>
+  </div>
+
+  <div>
+    <label>🔠 حجم الخط</label>
+    <div id="fontSettings">
+      <button id="increaseFont" type="button">A+</button>
+      <button id="decreaseFont" type="button">A-</button>
+      <button id="resetFont" type="button">إعادة</button>
+    </div>
+  </div>
+
+  <button id="languageSwitcher" type="button">English 🇬🇧</button>
+
 </div>
-<div id="colorSettings" style="position:fixed; top:65px; left:15px; z-index:9999; background:white; padding:10px; border-radius:10px;">
-  <label for="colorSwitcher">🎨 لون الموقع:</label>
-  <select id="colorSwitcher">
-    <option value="blue">أزرق</option>
-    <option value="green">أخضر</option>
-    <option value="purple">بنفسجي</option>
-    <option value="red">أحمر</option>
-  </select>
-</div>
-<button id="languageSwitcher" type="button">English 🇬🇧</button>
 
 <header class="top">
   <a class="brand" href="#home">HUSSEIN <span>STORE</span></a>
@@ -300,27 +365,25 @@ setLanguage(savedLanguage);
 </script>
 
 <script src="app.js"></script>
+
 <script>
 const themeSwitcher = document.getElementById("themeSwitcher");
 
-if (localStorage.getItem("husseinStoreTheme") === "dark") {
-  document.body.classList.add("dark-mode");
-  themeSwitcher.textContent = "☀️ الوضع الفاتح";
-}
-
-themeSwitcher.addEventListener("click", function () {
-  document.body.classList.toggle("dark-mode");
-
-  const isDark = document.body.classList.contains("dark-mode");
-
+function setTheme(isDark) {
+  document.body.classList.toggle("dark-mode", isDark);
   themeSwitcher.textContent = isDark
     ? "☀️ الوضع الفاتح"
     : "🌙 الوضع الداكن";
 
   localStorage.setItem("husseinStoreTheme", isDark ? "dark" : "light");
+}
+
+setTheme(localStorage.getItem("husseinStoreTheme") === "dark");
+
+themeSwitcher.addEventListener("click", function () {
+  setTheme(!document.body.classList.contains("dark-mode"));
 });
-</script>
-  <script>
+
 const colorSwitcher = document.getElementById("colorSwitcher");
 
 function setSiteColor(color) {
@@ -329,21 +392,19 @@ function setSiteColor(color) {
   );
 
   document.body.classList.add("theme-" + color);
-
   localStorage.setItem("husseinStoreColor", color);
 }
 
 const savedColor = localStorage.getItem("husseinStoreColor") || "blue";
-
 colorSwitcher.value = savedColor;
 setSiteColor(savedColor);
 
 colorSwitcher.addEventListener("change", function () {
   setSiteColor(this.value);
 });
-</script>
-  <script>
-let currentFontSize = Number(localStorage.getItem("husseinFontSize")) || 16;
+
+let currentFontSize =
+  Number(localStorage.getItem("husseinFontSize")) || 16;
 
 function updateFontSize() {
   document.body.style.fontSize = currentFontSize + "px";
@@ -370,27 +431,16 @@ document.getElementById("resetFont").addEventListener("click", function () {
 });
 
 updateFontSize();
-</script>
-  <script>
-<script>
+
 const settingsToggle = document.getElementById("settingsToggle");
-
-const settingsElements = [
-  document.getElementById("themeSwitcher"),
-  document.getElementById("colorSettings"),
-  document.getElementById("fontSettings"),
-  document.getElementById("languageSwitcher")
-];
-
-settingsElements.forEach(element => {
-  if (element) element.hidden = true;
-});
+const settingsPanel = document.getElementById("settingsPanel");
 
 settingsToggle.addEventListener("click", function () {
-  settingsElements.forEach(element => {
-    if (element) element.hidden = !element.hidden;
-  });
+  settingsPanel.hidden = !settingsPanel.hidden;
 });
+
 </script>
+
 </body>
 </html>
+```
