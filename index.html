@@ -28,7 +28,7 @@
 <body>
 <button id="settingsToggle">⚙️ الإعدادات</button>
 <button id="themeSwitcher">🌙 الوضع الداكن</button>
-<div style="position:fixed; top:115px; left:15px; z-index:9999; background:white; padding:10px; border-radius:10px;">
+<div id="fontSettings" style="position:fixed; top:115px; left:15px; z-index:9999; background:white; padding:10px; border-radius:10px;">
 <button id="increaseFont">A+</button>
 <button id="decreaseFont">A-</button>
 <button id="resetFont">إعادة</button>
@@ -372,19 +372,23 @@ document.getElementById("resetFont").addEventListener("click", function () {
 updateFontSize();
 </script>
   <script>
+<script>
 const settingsToggle = document.getElementById("settingsToggle");
 
 const settingsElements = [
   document.getElementById("themeSwitcher"),
   document.getElementById("colorSettings"),
-  document.getElementById("fontSettings")
+  document.getElementById("fontSettings"),
+  document.getElementById("languageSwitcher")
 ];
+
+settingsElements.forEach(element => {
+  if (element) element.hidden = true;
+});
 
 settingsToggle.addEventListener("click", function () {
   settingsElements.forEach(element => {
-    if (element) {
-      element.hidden = !element.hidden;
-    }
+    if (element) element.hidden = !element.hidden;
   });
 });
 </script>
