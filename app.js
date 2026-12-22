@@ -221,7 +221,7 @@ async function loadApprovedImages() {
   }
 
   section.appendChild(grid);
-  document.body.appendChild(section);
+ document.getElementById("approvedImages").appendChild(section);
 }
 
 loadApprovedImages();
