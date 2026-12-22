@@ -1,84 +1,290 @@
+
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HUSSEIN STORE</title><link rel="stylesheet" href="style.css">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-  #languageSwitcher {
-    position: fixed;
-    top: 15px;
-    left: 15px;
-    z-index: 9999;
-    padding: 10px 15px;
-    border-radius: 10px;
-    border: none;
-    background: #222;
-    color: white;
-    cursor: pointer;
-  }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HUSSEIN STORE</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+#languageSwitcher {
+  position: fixed;
+  top: 15px;
+  left: 15px;
+  z-index: 9999;
+  padding: 10px 15px;
+  border-radius: 10px;
+  border: none;
+  background: #222;
+  color: white;
+  cursor: pointer;
+  font-weight: bold;
+}
 </style>
 </head>
+
 <body>
-<button id="languageSwitcher">English 🇬🇧</button>
-<header class="top"><a class="brand" href="#home">HUSSEIN <span>STORE</span></a><nav><a href="#home">الرئيسية</a><a href="#categories">الأقسام</a><a href="#upload">أضف محتوى</a></nav><button class="login" onclick="document.getElementById('loginDialog').showModal()">دخول</button></header>
+
+<button id="languageSwitcher" type="button">English 🇬🇧</button>
+
+<header class="top">
+  <a class="brand" href="#home">HUSSEIN <span>STORE</span></a>
+  <nav>
+    <a href="#home" data-ar="الرئيسية" data-en="Home">الرئيسية</a>
+    <a href="#categories" data-ar="الأقسام" data-en="Categories">الأقسام</a>
+    <a href="#upload" data-ar="أضف محتوى" data-en="Add Content">أضف محتوى</a>
+  </nav>
+  <button class="login" onclick="document.getElementById('loginDialog').showModal()"
+    data-ar="دخول" data-en="Login">دخول</button>
+</header>
+
 <main id="home">
-<section class="hero"><div class="eyebrow">كل شيء تحبه، في مكان واحد</div><h1>اكتشف. شارك.<br><em>حمّل واستمتع.</em></h1><p>منصة HUSSEIN STORE للألعاب والتطبيقات والصور والفيديوهات.</p><a class="cta" href="#categories">استكشف المحتوى <b>←</b></a><div class="orb orb1"></div><div class="orb orb2"></div></section>
-<section class="section" id="categories"><div class="section-head"><div><small>تصفّح حسب اهتمامك</small><h2>الأقسام الرئيسية</h2></div></div><div class="grid">
-<a class="tile game" href="#upload"><div class="symbol">🎮</div><h3>الألعاب</h3><p>اكتشف ألعاب جديدة</p><span>استكشف القسم ←</span></a>
-<a class="tile apps" href="#upload"><div class="symbol">📱</div><h3>التطبيقات</h3><p>تطبيقات وأدوات مفيدة</p><span>استكشف القسم ←</span></a>
-<a class="tile photos" href="#upload"><div class="symbol">🖼️</div><h3>الصور</h3><p>صور وخلفيات متنوعة</p><span>استكشف القسم ←</span></a>
-<a class="tile videos" href="#upload"><div class="symbol">🎬</div><h3>الفيديوهات</h3><p>شاهد وشارك الفيديوهات</p><span>استكشف القسم ←</span></a>
-</div></section>
+
+<section class="hero">
+  <div class="eyebrow"
+    data-ar="كل شيء تحبه، في مكان واحد"
+    data-en="Everything you love, in one place">
+    كل شيء تحبه، في مكان واحد
+  </div>
+
+  <h1 data-ar="اكتشف. شارك.<br><em>حمّل واستمتع.</em>"
+      data-en="Discover. Share.<br><em>Download & Enjoy.</em>">
+    اكتشف. شارك.<br><em>حمّل واستمتع.</em>
+  </h1>
+
+  <p data-ar="منصة HUSSEIN STORE للألعاب والتطبيقات والصور والفيديوهات."
+     data-en="HUSSEIN STORE platform for games, apps, photos and videos.">
+    منصة HUSSEIN STORE للألعاب والتطبيقات والصور والفيديوهات.
+  </p>
+
+  <a class="cta" href="#categories">
+    <span data-ar="استكشف المحتوى" data-en="Explore Content">استكشف المحتوى</span>
+    <b>←</b>
+  </a>
+
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+</section>
+
+<section class="section" id="categories">
+  <div class="section-head">
+    <div>
+      <small data-ar="تصفّح حسب اهتمامك" data-en="Browse by interest">تصفّح حسب اهتمامك</small>
+      <h2 data-ar="الأقسام الرئيسية" data-en="Main Categories">الأقسام الرئيسية</h2>
+    </div>
+  </div>
+
+  <div class="grid">
+    <a class="tile game" href="#upload">
+      <div class="symbol">🎮</div>
+      <h3 data-ar="الألعاب" data-en="Games">الألعاب</h3>
+      <p data-ar="اكتشف ألعاب جديدة" data-en="Discover new games">اكتشف ألعاب جديدة</p>
+      <span data-ar="استكشف القسم ←" data-en="Explore Section ←">استكشف القسم ←</span>
+    </a>
+
+    <a class="tile apps" href="#upload">
+      <div class="symbol">📱</div>
+      <h3 data-ar="التطبيقات" data-en="Apps">التطبيقات</h3>
+      <p data-ar="تطبيقات وأدوات مفيدة" data-en="Useful apps and tools">تطبيقات وأدوات مفيدة</p>
+      <span data-ar="استكشف القسم ←" data-en="Explore Section ←">استكشف القسم ←</span>
+    </a>
+
+    <a class="tile photos" href="#upload">
+      <div class="symbol">🖼️</div>
+      <h3 data-ar="الصور" data-en="Photos">الصور</h3>
+      <p data-ar="صور وخلفيات متنوعة" data-en="Photos and wallpapers">صور وخلفيات متنوعة</p>
+      <span data-ar="استكشف القسم ←" data-en="Explore Section ←">استكشف القسم ←</span>
+    </a>
+
+    <a class="tile videos" href="#upload">
+      <div class="symbol">🎬</div>
+      <h3 data-ar="الفيديوهات" data-en="Videos">الفيديوهات</h3>
+      <p data-ar="شاهد وشارك الفيديوهات" data-en="Watch and share videos">شاهد وشارك الفيديوهات</p>
+      <span data-ar="استكشف القسم ←" data-en="Explore Section ←">استكشف القسم ←</span>
+    </a>
+  </div>
+</section>
 
 <div id="approvedImages"></div>
 
-<section class="section discover"><div class="section-head"><div><small>ابحث عمّا تريد</small><h2>استكشف المتجر</h2></div></div><input id="search" class="search" placeholder="ابحث عن لعبة، تطبيق، صورة أو فيديو..." oninput="filterCards()"><div class="empty" id="empty"><div>✦</div><h3>المتجر جاهز لاستقبال المحتوى</h3><p>أول ما تتم إضافة منشورات معتمدة، ستظهر هنا.</p></div><div id="results" class="results"></div></section>
-<section class="upload" id="upload"><div><small>شاركنا اكتشافاتك</small><h2>عندك شيء مميز؟<br>شاركه مع الجميع.</h2><p>أرسل محتواك ليتم مراجعته قبل ظهوره للزوار.</p></div><div class="upload-card"><div class="upload-icon">＋</div><h3>إضافة محتوى جديد</h3><p>رفع صور وفيديوهات، أو مشاركة رابط لعبة أو تطبيق.</p><button onclick="document.getElementById('notice').showModal()">ابدأ الإضافة</button></div></section>
-</main><footer><b>HUSSEIN STORE</b><span>منصة مشاركة المحتوى</span><small>© 2026 HUSSEIN STORE</small></footer>
+<section class="section discover">
+  <div class="section-head">
+    <div>
+      <small data-ar="ابحث عمّا تريد" data-en="Search what you want">ابحث عمّا تريد</small>
+      <h2 data-ar="استكشف المتجر" data-en="Explore the Store">استكشف المتجر</h2>
+    </div>
+  </div>
+
+  <input id="search" class="search"
+    placeholder="ابحث عن لعبة، تطبيق، صورة أو فيديو..."
+    data-placeholder-ar="ابحث عن لعبة، تطبيق، صورة أو فيديو..."
+    data-placeholder-en="Search for a game, app, photo or video..."
+    oninput="filterCards()">
+
+  <div class="empty" id="empty">
+    <div>✦</div>
+    <h3 data-ar="المتجر جاهز لاستقبال المحتوى"
+        data-en="The store is ready for content">
+      المتجر جاهز لاستقبال المحتوى
+    </h3>
+    <p data-ar="أول ما تتم إضافة منشورات معتمدة، ستظهر هنا."
+       data-en="Approved posts will appear here.">
+      أول ما تتم إضافة منشورات معتمدة، ستظهر هنا.
+    </p>
+  </div>
+
+  <div id="results" class="results"></div>
+</section>
+
+<section class="upload" id="upload">
+  <div>
+    <small data-ar="شاركنا اكتشافاتك" data-en="Share your discoveries">شاركنا اكتشافاتك</small>
+
+    <h2 data-ar="عندك شيء مميز؟<br>شاركه مع الجميع."
+        data-en="Have something special?<br>Share it with everyone.">
+      عندك شيء مميز؟<br>شاركه مع الجميع.
+    </h2>
+
+    <p data-ar="أرسل محتواك ليتم مراجعته قبل ظهوره للزوار."
+       data-en="Submit your content to be reviewed before appearing to visitors.">
+      أرسل محتواك ليتم مراجعته قبل ظهوره للزوار.
+    </p>
+  </div>
+
+  <div class="upload-card">
+    <div class="upload-icon">＋</div>
+    <h3 data-ar="إضافة محتوى جديد" data-en="Add New Content">إضافة محتوى جديد</h3>
+    <p data-ar="رفع صور وفيديوهات، أو مشاركة رابط لعبة أو تطبيق."
+       data-en="Upload photos and videos, or share a game or app link.">
+      رفع صور وفيديوهات، أو مشاركة رابط لعبة أو تطبيق.
+    </p>
+    <button onclick="document.getElementById('notice').showModal()"
+      data-ar="ابدأ الإضافة" data-en="Start Adding">ابدأ الإضافة</button>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <b>HUSSEIN STORE</b>
+  <span data-ar="منصة مشاركة المحتوى" data-en="Content Sharing Platform">منصة مشاركة المحتوى</span>
+  <small>© 2026 HUSSEIN STORE</small>
+</footer>
+
 <dialog id="notice">
-  <button type="button" class="close" onclick="document.getElementById('notice').close()">✕</button>
+  <button type="button" class="close"
+    onclick="document.getElementById('notice').close()">✕</button>
 
-  <h3>إضافة محتوى جديد</h3>
+  <h3 data-ar="إضافة محتوى جديد" data-en="Add New Content">إضافة محتوى جديد</h3>
 
-<form id="addContentForm">
-    <label for="contentType">نوع المحتوى</label>
+  <form id="addContentForm">
+
+    <label for="contentType" data-ar="نوع المحتوى" data-en="Content Type">نوع المحتوى</label>
     <select id="contentType" required>
-      <option value="">اختر النوع</option>
-      <option value="games">لعبة</option>
-      <option value="apps">تطبيق</option>
-      <option value="photos">صورة</option>
-      <option value="videos">فيديو</option>
+      <option value="" data-ar="اختر النوع" data-en="Choose Type">اختر النوع</option>
+      <option value="games" data-ar="لعبة" data-en="Game">لعبة</option>
+      <option value="apps" data-ar="تطبيق" data-en="App">تطبيق</option>
+      <option value="photos" data-ar="صورة" data-en="Photo">صورة</option>
+      <option value="videos" data-ar="فيديو" data-en="Video">فيديو</option>
     </select>
 
-    <label for="contentTitle">عنوان المحتوى</label>
-    <input id="contentTitle" type="text" placeholder="اكتب عنوان المحتوى" required>
+    <label for="contentTitle" data-ar="عنوان المحتوى" data-en="Content Title">عنوان المحتوى</label>
+    <input id="contentTitle" type="text"
+      placeholder="اكتب عنوان المحتوى"
+      data-placeholder-ar="اكتب عنوان المحتوى"
+      data-placeholder-en="Enter content title"
+      required>
 
-    <label for="contentDescription">وصف المحتوى</label>
-    <textarea id="contentDescription" placeholder="اكتب وصفاً مختصراً..." required></textarea>
+    <label for="contentDescription" data-ar="وصف المحتوى" data-en="Content Description">وصف المحتوى</label>
+    <textarea id="contentDescription"
+      placeholder="اكتب وصفاً مختصراً..."
+      data-placeholder-ar="اكتب وصفاً مختصراً..."
+      data-placeholder-en="Write a short description..."
+      required></textarea>
 
-    <label for="contentUrl">رابط المحتوى (للعبة أو التطبيق)</label>
+    <label for="contentUrl"
+      data-ar="رابط المحتوى (للعبة أو التطبيق)"
+      data-en="Content Link (Game or App)">
+      رابط المحتوى (للعبة أو التطبيق)
+    </label>
     <input id="contentUrl" type="url" placeholder="https://example.com">
 
-    <label for="contentFile">اختر صورة أو فيديو</label>
+    <label for="contentFile" data-ar="اختر صورة أو فيديو" data-en="Choose Photo or Video">اختر صورة أو فيديو</label>
     <input id="contentFile" type="file" accept="image/*,video/*">
 
-    <button type="submit">إرسال للمراجعة</button>
+    <button type="submit" data-ar="إرسال المحتوى" data-en="Submit Content">إرسال المحتوى</button>
   </form>
 </dialog>
-<script>function filterCards(){const q=document.getElementById('search').value.trim();document.getElementById('empty').style.display=q?'none':'block';document.getElementById('results').innerHTML=q?'<p class="no-match">لا توجد منشورات حالياً. جرّب لاحقاً بعد إضافة المحتوى.</p>':''}</script>
-  
+
 <dialog id="loginDialog">
   <h2>HUSSEIN STORE</h2>
-  <h3>تسجيل الدخول</h3>
-  <input id="authEmail" type="email" placeholder="البريد الإلكتروني">
-  <input id="authPassword" type="password" placeholder="كلمة المرور">
-  <button id="loginBtn" type="button">دخول</button>
-  <button id="signupBtn" type="button">إنشاء حساب جديد</button>
-  <button onclick="document.getElementById('loginDialog').close()">إغلاق</button>
+  <h3 data-ar="تسجيل الدخول" data-en="Login">تسجيل الدخول</h3>
+
+  <input id="authEmail" type="email"
+    placeholder="البريد الإلكتروني"
+    data-placeholder-ar="البريد الإلكتروني"
+    data-placeholder-en="Email Address">
+
+  <input id="authPassword" type="password"
+    placeholder="كلمة المرور"
+    data-placeholder-ar="كلمة المرور"
+    data-placeholder-en="Password">
+
+  <button id="loginBtn" type="button" data-ar="دخول" data-en="Login">دخول</button>
+  <button id="signupBtn" type="button" data-ar="إنشاء حساب جديد" data-en="Create New Account">إنشاء حساب جديد</button>
+
+  <button onclick="document.getElementById('loginDialog').close()"
+    data-ar="إغلاق" data-en="Close">إغلاق</button>
+
   <p id="authMessage"></p>
 </dialog>
 
+<script>
+function filterCards() {
+  const q = document.getElementById('search').value.trim();
+  document.getElementById('empty').style.display = q ? 'none' : 'block';
+  document.getElementById('results').innerHTML = q
+    ? '<p class="no-match">لا توجد منشورات حالياً. جرّب لاحقاً بعد إضافة المحتوى.</p>'
+    : '';
+}
+
+const languageSwitcher = document.getElementById('languageSwitcher');
+
+function setLanguage(language) {
+  const isEnglish = language === 'en';
+
+  document.documentElement.lang = language;
+  document.documentElement.dir = isEnglish ? 'ltr' : 'rtl';
+
+  document.querySelectorAll('[data-ar]').forEach(element => {
+    element.innerHTML = isEnglish
+      ? element.dataset.en
+      : element.dataset.ar;
+  });
+
+  document.querySelectorAll('[data-placeholder-ar]').forEach(element => {
+    element.placeholder = isEnglish
+      ? element.dataset.placeholderEn
+      : element.dataset.placeholderAr;
+  });
+
+  languageSwitcher.textContent = isEnglish ? 'العربية 🇯🇴' : 'English 🇬🇧';
+
+  localStorage.setItem('husseinStoreLanguage', language);
+}
+
+languageSwitcher.addEventListener('click', () => {
+  const currentLanguage = document.documentElement.lang;
+  setLanguage(currentLanguage === 'ar' ? 'en' : 'ar');
+});
+
+const savedLanguage = localStorage.getItem('husseinStoreLanguage') || 'ar';
+setLanguage(savedLanguage);
+</script>
+
 <script src="app.js"></script>
+
 </body>
 </html>
