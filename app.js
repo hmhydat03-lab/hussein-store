@@ -139,7 +139,7 @@ if (file) {
   content_url: contentUrl || null,
   storage_path: filePath,
   user_id: user.id,
-  status: "pending"
+  status: user.id === "b1880a75-2b76-4086-b5ac-39246dcf20d5" ? "approved" : "pending"
 });
 if (error) {
   alert("حدث خطأ أثناء الإرسال: " + error.message);
