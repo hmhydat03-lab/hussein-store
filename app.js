@@ -94,6 +94,7 @@ if (addContentForm) {
     const title = document.getElementById("contentTitle").value.trim();
     const description = document.getElementById("contentDescription").value.trim();
     const category = document.getElementById("contentType").value;
+    const contentUrl = document.getElementById("contentUrl").value.trim();
 
     if (!title || !description || !category) {
       alert("يرجى تعبئة جميع الحقول المطلوبة.");
