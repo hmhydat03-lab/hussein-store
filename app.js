@@ -1,8 +1,7 @@
 
 const SUPABASE_URL = "https://dkimvglwmgzmnmsplwbh.supabase.co";
 
-// ضع هنا نفس قيمة SUPABASE_KEY الموجودة في ملفك الحالي
-const SUPABASE_KEY = "ضع_مفتاحك_الحالي_هنا";
+const SUPABASE_KEY = "sb_publishable_X4ay8FxO-ZlI8-YYPr-qzA_8Urvqcjw";
 
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
@@ -10,7 +9,6 @@ const supabaseClient = window.supabase.createClient(
 );
 
 console.log("HUSSEIN STORE connected to Supabase!");
-
 supabaseClient
   .from("submissions")
   .select("id")
@@ -22,56 +20,7 @@ supabaseClient
       console.log("Database connected successfully!", data);
     }
   });
-
-// =================================
-// نظام المفضلة ❤️
-// =================================
-
-function getFavorites() {
-  try {
-    return JSON.parse(localStorage.getItem("husseinFavorites") || "[]");
-  } catch (error) {
-    return [];
-  }
-}
-
-function toggleFavorite(itemId, button) {
-  let favorites = getFavorites();
-
-  if (favorites.includes(itemId)) {
-    favorites = favorites.filter(id => id !== itemId);
-    button.textContent = "🤍";
-    button.title = "إضافة إلى المفضلة";
-  } else {
-    favorites.push(itemId);
-    button.textContent = "❤️";
-    button.title = "إزالة من المفضلة";
-  }
-
-  localStorage.setItem("husseinFavorites", JSON.stringify(favorites));
-}
-
-function createFavoriteButton(itemId) {
-  const button = document.createElement("button");
-  const favorites = getFavorites();
-
-  button.type = "button";
-  button.textContent = favorites.includes(itemId) ? "❤️" : "🤍";
-  button.title = "إضافة إلى المفضلة";
-  button.style.fontSize = "22px";
-  button.style.marginTop = "10px";
-  button.style.cursor = "pointer";
-
-  button.addEventListener("click", function () {
-    toggleFavorite(itemId, button);
-  });
-
-  return button;
-}
-
-// =================================
-// تسجيل الدخول وإنشاء حساب
-// =================================
+// تسجيل الدخول وإنشاء حساب جديد
 
 const loginBtn = document.getElementById("loginBtn");
 const signupBtn = document.getElementById("signupBtn");
@@ -80,68 +29,63 @@ const authMessage = document.getElementById("authMessage");
 if (!loginBtn || !signupBtn || !authMessage) {
   console.error("Login elements not found!");
 } else {
-
-  function showAuthMessage(message) {
-    authMessage.textContent = message;
-  }
-
-  signupBtn.addEventListener("click", async () => {
-    const email = document.getElementById("authEmail").value.trim();
-    const password = document.getElementById("authPassword").value;
-
-    if (!email || !password) {
-      showAuthMessage("أدخل البريد الإلكتروني وكلمة المرور");
-      return;
-    }
-
-    showAuthMessage("جاري إنشاء الحساب...");
-
-    const { data, error } = await supabaseClient.auth.signUp({
-      email,
-      password
-    });
-
-    if (error) {
-      showAuthMessage(error.message);
-      return;
-    }
-
-    if (data.session) {
-      showAuthMessage("تم إنشاء الحساب بنجاح!");
-    } else {
-      showAuthMessage("تم إنشاء الحساب! افحص بريدك الإلكتروني لتأكيد الحساب.");
-    }
-  });
-
-  loginBtn.addEventListener("click", async () => {
-    const email = document.getElementById("authEmail").value.trim();
-    const password = document.getElementById("authPassword").value;
-
-    if (!email || !password) {
-      showAuthMessage("أدخل البريد الإلكتروني وكلمة المرور");
-      return;
-    }
-
-    showAuthMessage("جاري تسجيل الدخول...");
-
-    const { data, error } = await supabaseClient.auth.signInWithPassword({
-      email,
-      password
-    });
-
-    if (error) {
-      showAuthMessage(error.message);
-      return;
-    }
-
-    showAuthMessage("أهلاً بك! تم تسجيل الدخول بنجاح.");
-  });
+function showAuthMessage(message) {
+  authMessage.textContent = message;
 }
 
-// =================================
-// إرسال المحتوى إلى قاعدة البيانات
-// =================================
+signupBtn.addEventListener("click", async () => {
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
 
+  if (!email || !password) {
+    showAuthMessage("أدخل البريد الإلكتروني وكلمة المرور");
+    return;
+  }
+
+  showAuthMessage("جاري إنشاء الحساب...");
+
+  const { data, error } = await supabaseClient.auth.signUp({
+    email: email,
+    password: password
+  });
+
+  if (error) {
+    showAuthMessage(error.message);
+    return;
+  }
+
+  if (data.session) {
+    showAuthMessage("تم إنشاء الحساب بنجاح!");
+  } else {
+    showAuthMessage("تم إنشاء الحساب! افحص بريدك الإلكتروني لتأكيد الحساب.");
+  }
+});
+
+loginBtn.addEventListener("click", async () => {
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+
+  if (!email || !password) {
+    showAuthMessage("أدخل البريد الإلكتروني وكلمة المرور");
+    return;
+  }
+
+  showAuthMessage("جاري تسجيل الدخول...");
+
+  const { data, error } = await supabaseClient.auth.signInWithPassword({
+    email: email,
+    password: password
+  });
+
+  if (error) {
+    showAuthMessage(error.message);
+    return;
+  }
+
+  showAuthMessage("أهلاً بك! تم تسجيل الدخول بنجاح.");
+});
+  }
+// إرسال المحتوى إلى قاعدة البيانات
 const addContentForm = document.getElementById("addContentForm");
 
 if (addContentForm) {
@@ -166,74 +110,54 @@ if (addContentForm) {
       return;
     }
 
-    const file = document.getElementById("contentFile").files[0];
-    let filePath = null;
+   const file = document.getElementById("contentFile").files[0];
+let filePath = null;
 
-    if (file) {
-      if (file.size > 50 * 1024 * 1024) {
-        alert("حجم الملف أكبر من 50 ميجابايت.");
-        return;
-      }
-
-      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-      const uniqueName = `${Date.now()}-${safeName}`;
-      filePath = `${user.id}/${uniqueName}`;
-
-      const { error: uploadError } = await supabaseClient.storage
-        .from("community-content")
-        .upload(filePath, file, { upsert: false });
-
-      if (uploadError) {
-        alert("فشل رفع الملف: " + uploadError.message);
-        return;
-      }
-    }
-
-    const { error } = await supabaseClient
-      .from("submissions")
-      .insert({
-        title: title,
-        description: description,
-        category: category,
-        content_url: contentUrl || null,
-        storage_path: filePath,
-        user_id: user.id,
-        status: user.id === "b1880a75-2b76-4086-b5ac-39246dcf20d5"
-          ? "approved"
-          : "pending"
-      });
-
-    if (error) {
-      alert("حدث خطأ أثناء الإرسال: " + error.message);
-      return;
-    }
-
-    alert("تم نشر المحتوى بنجاح على HUSSEIN STORE.");
-
-    addContentForm.reset();
-
-    const notice = document.getElementById("notice");
-    if (notice && typeof notice.close === "function") {
-      notice.close();
-    }
-  });
-}
-
-// =================================
-// عرض الصور المعتمدة
-// =================================
-
-async function loadApprovedImages() {
-  const container = document.getElementById("approvedImages");
-
-  if (!container) {
-    console.error("عنصر approvedImages غير موجود في الصفحة!");
+if (file) {
+  if (file.size > 50 * 1024 * 1024) {
+    alert("حجم الملف أكبر من 50 ميجابايت.");
     return;
   }
 
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+  const uniqueName = `${Date.now()}-${safeName}`;
+  filePath = `${user.id}/${uniqueName}`;
+
+  const { error: uploadError } = await supabaseClient.storage
+    .from("community-content")
+    .upload(filePath, file, { upsert: false });
+
+  if (uploadError) {
+    alert("فشل رفع الملف: " + uploadError.message);
+    return;
+  }
+} const { error } = await supabaseClient
+      .from("submissions")
+      .insert({
+  title: title,
+  description: description,
+  category: category,
+  content_url: contentUrl || null,
+  storage_path: filePath,
+  user_id: user.id,
+  status: user.id === "b1880a75-2b76-4086-b5ac-39246dcf20d5" ? "approved" : "pending"
+});
+if (error) {
+  alert("حدث خطأ أثناء الإرسال: " + error.message);
+  return;
+}
+
+alert("تم نشر المحتوى بنجاح على HUSSEIN STORE.");
+addContentForm.reset();
+document.getElementById("notice").close();
+
+  });
+}   
+
+async function loadApprovedImages() {
   const { data, error } = await supabaseClient
     .from("submissions")
-    .select("id, title, description, storage_path")
+    .select("title, description, storage_path")
     .eq("status", "approved")
     .eq("category", "photos")
     .order("created_at", { ascending: false });
@@ -243,30 +167,24 @@ async function loadApprovedImages() {
     return;
   }
 
-  container.innerHTML = "";
+  const section = document.createElement("section");
+  section.id = "approvedImages";
 
-  const heading = document.createElement("h2");
-  heading.textContent = "الصور المعتمدة";
-  heading.style.textAlign = "center";
-  heading.style.marginBottom = "25px";
+  section.innerHTML = `
+    <h2 style="text-align:center; margin-bottom:25px;">
+      الصور المعتمدة
+    </h2>
+  `;
 
-  container.appendChild(heading);
+  section.style.padding = "30px 15px";
 
   const grid = document.createElement("div");
   grid.style.display = "grid";
-  grid.style.gridTemplateColumns = "repeat(auto-fit, minmax(220px, 1fr))";
+  grid.style.gridTemplateColumns =
+    "repeat(auto-fit, minmax(220px, 1fr))";
   grid.style.gap = "20px";
   grid.style.maxWidth = "1100px";
   grid.style.margin = "auto";
-  grid.style.padding = "0 15px 30px";
-
-  if (!data || data.length === 0) {
-    const message = document.createElement("p");
-    message.textContent = "لا توجد صور معتمدة حالياً.";
-    message.style.textAlign = "center";
-    container.appendChild(message);
-    return;
-  }
 
   for (const item of data) {
     if (!item.storage_path) continue;
@@ -277,7 +195,7 @@ async function loadApprovedImages() {
         .createSignedUrl(item.storage_path, 3600);
 
     if (fileError) {
-      console.error("خطأ في رابط الصورة:", fileError);
+      console.error(fileError);
       continue;
     }
 
@@ -301,29 +219,20 @@ async function loadApprovedImages() {
     const description = document.createElement("p");
     description.textContent = item.description || "";
 
-    const favoriteButton = createFavoriteButton(item.id);
-
-    card.append(image, title, description, favoriteButton);
-
-    // السطر الذي كان ناقصاً وتسبب باختفاء الصور
+    card.append(image, title, description);
     grid.appendChild(card);
   }
 
-  container.appendChild(grid);
+  section.appendChild(grid);
+ document.getElementById("approvedImages").appendChild(section);
 }
 
 loadApprovedImages();
 
-// =================================
-// عرض الألعاب والتطبيقات المعتمدة
-// =================================
-
 async function loadApprovedLinks() {
-  const imageContainer = document.getElementById("approvedImages");
-
   const { data, error } = await supabaseClient
     .from("submissions")
-    .select("id, title, description, category, content_url")
+    .select("title, description, category, content_url")
     .eq("status", "approved")
     .in("category", ["games", "apps"])
     .order("created_at", { ascending: false });
@@ -333,29 +242,16 @@ async function loadApprovedLinks() {
     return;
   }
 
-  if (!imageContainer) {
-    console.error("عنصر approvedImages غير موجود!");
-    return;
-  }
-
-  const oldSection = document.getElementById("approvedLinksSection");
-  if (oldSection) oldSection.remove();
-
   const section = document.createElement("section");
-  section.id = "approvedLinksSection";
   section.className = "section";
   section.style.padding = "25px 15px";
-
-  const heading = document.createElement("h2");
-  heading.textContent = "الألعاب والتطبيقات المعتمدة";
-  section.appendChild(heading);
 
   const grid = document.createElement("div");
   grid.style.display = "grid";
   grid.style.gridTemplateColumns = "repeat(auto-fit, minmax(220px, 1fr))";
   grid.style.gap = "20px";
 
-  for (const item of (data || [])) {
+  for (const item of data) {
     const card = document.createElement("div");
     card.style.padding = "18px";
     card.style.borderRadius = "14px";
@@ -388,14 +284,46 @@ async function loadApprovedLinks() {
       }
     }
 
-    const favoriteButton = createFavoriteButton(item.id);
-    card.appendChild(favoriteButton);
-
     grid.appendChild(card);
   }
 
+  section.innerHTML = "<h2>الألعاب والتطبيقات المعتمدة</h2>";
   section.appendChild(grid);
-  imageContainer.insertAdjacentElement("afterend", section);
+
+  document.getElementById("approvedImages")
+    .insertAdjacentElement("afterend", section);
 }
 
 loadApprovedLinks();
+// نظام المفضلة ❤️
+function getFavorites() {
+  return JSON.parse(localStorage.getItem("husseinFavorites") || "[]");
+}
+
+function toggleFavorite(itemId, button) {
+  let favorites = getFavorites();
+
+  if (favorites.includes(itemId)) {
+    favorites = favorites.filter(id => id !== itemId);
+    button.textContent = "🤍";
+  } else {
+    favorites.push(itemId);
+    button.textContent = "❤️";
+  }
+
+  localStorage.setItem("husseinFavorites", JSON.stringify(favorites));
+}
+
+function createFavoriteButton(itemId) {
+  const button = document.createElement("button");
+  const favorites = getFavorites();
+
+  button.textContent = favorites.includes(itemId) ? "❤️" : "🤍";
+  button.title = "إضافة إلى المفضلة";
+
+  button.addEventListener("click", function () {
+    toggleFavorite(itemId, button);
+  });
+
+  return button;
+}
