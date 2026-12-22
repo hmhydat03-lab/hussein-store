@@ -146,7 +146,7 @@ if (error) {
   return;
 }
 
-alert("تم إرسال المحتوى بنجاح، وهو الآن بانتظار المراجعة.");
+alert("تم نشر المحتوى بنجاح على HUSSEIN STORE.");
 addContentForm.reset();
 document.getElementById("notice").close();
 
