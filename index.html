@@ -18,7 +18,36 @@
 <section class="section discover"><div class="section-head"><div><small>ابحث عمّا تريد</small><h2>استكشف المتجر</h2></div></div><input id="search" class="search" placeholder="ابحث عن لعبة، تطبيق، صورة أو فيديو..." oninput="filterCards()"><div class="empty" id="empty"><div>✦</div><h3>المتجر جاهز لاستقبال المحتوى</h3><p>أول ما تتم إضافة منشورات معتمدة، ستظهر هنا.</p></div><div id="results" class="results"></div></section>
 <section class="upload" id="upload"><div><small>شاركنا اكتشافاتك</small><h2>عندك شيء مميز؟<br>شاركه مع الجميع.</h2><p>أرسل محتواك ليتم مراجعته قبل ظهوره للزوار.</p></div><div class="upload-card"><div class="upload-icon">＋</div><h3>إضافة محتوى جديد</h3><p>رفع صور وفيديوهات، أو مشاركة رابط لعبة أو تطبيق.</p><button onclick="document.getElementById('notice').showModal()">ابدأ الإضافة</button></div></section>
 </main><footer><b>HUSSEIN STORE</b><span>منصة مشاركة المحتوى</span><small>© 2026 HUSSEIN STORE</small></footer>
-<dialog id="notice"><button class="close" onclick="document.getElementById('notice').close()">✕</button><h3>إضافة محتوى</h3><p>هذه نسخة التصميم الأولية. سنفعّل رفع الملفات والحسابات وقاعدة البيانات بعد ربط الخادم.</p><button onclick="document.getElementById('notice').close()">تمام</button></dialog>
+<dialog id="notice">
+  <button type="button" class="close" onclick="document.getElementById('notice').close()">✕</button>
+
+  <h3>إضافة محتوى جديد</h3>
+
+  <form id="addContentForm">
+    <label for="contentType">نوع المحتوى</label>
+    <select id="contentType" required>
+      <option value="">اختر النوع</option>
+      <option value="game">لعبة</option>
+      <option value="app">تطبيق</option>
+      <option value="image">صورة</option>
+      <option value="video">فيديو</option>
+    </select>
+
+    <label for="contentTitle">عنوان المحتوى</label>
+    <input id="contentTitle" type="text" placeholder="اكتب عنوان المحتوى" required>
+
+    <label for="contentDescription">وصف المحتوى</label>
+    <textarea id="contentDescription" placeholder="اكتب وصفاً مختصراً..." required></textarea>
+
+    <label for="contentUrl">رابط المحتوى (للعبة أو التطبيق)</label>
+    <input id="contentUrl" type="url" placeholder="https://example.com">
+
+    <label for="contentFile">اختر صورة أو فيديو</label>
+    <input id="contentFile" type="file" accept="image/*,video/*">
+
+    <button type="submit">إرسال للمراجعة</button>
+  </form>
+</dialog>
 <script>function filterCards(){const q=document.getElementById('search').value.trim();document.getElementById('empty').style.display=q?'none':'block';document.getElementById('results').innerHTML=q?'<p class="no-match">لا توجد منشورات حالياً. جرّب لاحقاً بعد إضافة المحتوى.</p>':''}</script>
   
 <dialog id="loginDialog">
