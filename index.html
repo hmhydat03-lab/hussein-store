@@ -27,6 +27,11 @@
 
 <body>
 <button id="themeSwitcher">🌙 الوضع الداكن</button>
+<div style="position:fixed; top:115px; left:15px; z-index:9999; background:white; padding:10px; border-radius:10px;">
+<button id="increaseFont">A+</button>
+<button id="decreaseFont">A-</button>
+<button id="resetFont">إعادة</button>
+</div>
 <div id="colorSettings" style="position:fixed; top:65px; left:15px; z-index:9999; background:white; padding:10px; border-radius:10px;">
   <label for="colorSwitcher">🎨 لون الموقع:</label>
   <select id="colorSwitcher">
@@ -335,6 +340,35 @@ setSiteColor(savedColor);
 colorSwitcher.addEventListener("change", function () {
   setSiteColor(this.value);
 });
+</script>
+  <script>
+let currentFontSize = Number(localStorage.getItem("husseinFontSize")) || 16;
+
+function updateFontSize() {
+  document.body.style.fontSize = currentFontSize + "px";
+  localStorage.setItem("husseinFontSize", currentFontSize);
+}
+
+document.getElementById("increaseFont").addEventListener("click", function () {
+  if (currentFontSize < 24) {
+    currentFontSize += 2;
+    updateFontSize();
+  }
+});
+
+document.getElementById("decreaseFont").addEventListener("click", function () {
+  if (currentFontSize > 12) {
+    currentFontSize -= 2;
+    updateFontSize();
+  }
+});
+
+document.getElementById("resetFont").addEventListener("click", function () {
+  currentFontSize = 16;
+  updateFontSize();
+});
+
+updateFontSize();
 </script>
 </body>
 </html>
