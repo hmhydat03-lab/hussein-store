@@ -286,6 +286,25 @@ setLanguage(savedLanguage);
 </script>
 
 <script src="app.js"></script>
+<script>
+const themeSwitcher = document.getElementById("themeSwitcher");
 
+if (localStorage.getItem("husseinStoreTheme") === "dark") {
+  document.body.classList.add("dark-mode");
+  themeSwitcher.textContent = "☀️ الوضع الفاتح";
+}
+
+themeSwitcher.addEventListener("click", function () {
+  document.body.classList.toggle("dark-mode");
+
+  const isDark = document.body.classList.contains("dark-mode");
+
+  themeSwitcher.textContent = isDark
+    ? "☀️ الوضع الفاتح"
+    : "🌙 الوضع الداكن";
+
+  localStorage.setItem("husseinStoreTheme", isDark ? "dark" : "light");
+});
+</script>
 </body>
 </html>
