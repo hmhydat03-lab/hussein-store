@@ -136,6 +136,7 @@ if (file) {
   title: title,
   description: description,
   category: category,
+  content_url: contentUrl || null,
   storage_path: filePath,
   user_id: user.id,
   status: "pending"
@@ -226,3 +227,70 @@ async function loadApprovedImages() {
 }
 
 loadApprovedImages();
+
+async function loadApprovedLinks() {
+  const { data, error } = await supabaseClient
+    .from("submissions")
+    .select("title, description, category, content_url")
+    .eq("status", "approved")
+    .in("category", ["games", "apps"])
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("خطأ في جلب الألعاب والتطبيقات:", error);
+    return;
+  }
+
+  const section = document.createElement("section");
+  section.className = "section";
+  section.style.padding = "25px 15px";
+
+  const grid = document.createElement("div");
+  grid.style.display = "grid";
+  grid.style.gridTemplateColumns = "repeat(auto-fit, minmax(220px, 1fr))";
+  grid.style.gap = "20px";
+
+  for (const item of data) {
+    const card = document.createElement("div");
+    card.style.padding = "18px";
+    card.style.borderRadius = "14px";
+    card.style.background = "#fff";
+    card.style.boxShadow = "0 3px 12px rgba(0,0,0,0.12)";
+
+    const title = document.createElement("h3");
+    title.textContent =
+      (item.category === "games" ? "🎮 " : "📱 ") + item.title;
+
+    const description = document.createElement("p");
+    description.textContent = item.description || "";
+
+    card.append(title, description);
+
+    if (item.content_url) {
+      try {
+        const url = new URL(item.content_url);
+
+        if (url.protocol === "https:" || url.protocol === "http:") {
+          const link = document.createElement("a");
+          link.href = url.href;
+          link.textContent = "فتح المحتوى";
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          card.appendChild(link);
+        }
+      } catch (e) {
+        console.error("رابط غير صالح:", item.content_url);
+      }
+    }
+
+    grid.appendChild(card);
+  }
+
+  section.innerHTML = "<h2>الألعاب والتطبيقات المعتمدة</h2>";
+  section.appendChild(grid);
+
+  document.getElementById("approvedImages")
+    .insertAdjacentElement("afterend", section);
+}
+
+loadApprovedLinks();
