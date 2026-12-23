@@ -1,6 +1,7 @@
 
 const SUPABASE_URL = "https://dkimvglwmgzmnmsplwbh.supabase.co";
 
+// ضع مفتاح Supabase الحالي هنا بين علامتي التنصيص
 const SUPABASE_KEY = "sb_publishable_X4ay8FxO-ZlI8-YYPr-qzA_8Urvqcjw";
 
 const supabaseClient = window.supabase.createClient(
@@ -9,83 +10,85 @@ const supabaseClient = window.supabase.createClient(
 );
 
 console.log("HUSSEIN STORE connected to Supabase!");
+
+// اختبار الاتصال
 supabaseClient
   .from("submissions")
   .select("id")
   .limit(1)
   .then(({ data, error }) => {
-    if (error) {
-      console.error("Database error:", error.message);
-    } else {
-      console.log("Database connected successfully!", data);
-    }
+    if (error) console.error("Database error:", error.message);
+    else console.log("Database connected successfully!", data);
   });
-// تسجيل الدخول وإنشاء حساب جديد
 
+
+// تسجيل الدخول وإنشاء الحساب
 const loginBtn = document.getElementById("loginBtn");
 const signupBtn = document.getElementById("signupBtn");
 const authMessage = document.getElementById("authMessage");
 
-if (!loginBtn || !signupBtn || !authMessage) {
-  console.error("Login elements not found!");
-} else {
 function showAuthMessage(message) {
-  authMessage.textContent = message;
+  if (authMessage) authMessage.textContent = message;
 }
 
-signupBtn.addEventListener("click", async () => {
-  const email = document.getElementById("authEmail").value.trim();
-  const password = document.getElementById("authPassword").value;
+if (signupBtn) {
+  signupBtn.addEventListener("click", async () => {
+    const email = document.getElementById("authEmail").value.trim();
+    const password = document.getElementById("authPassword").value;
 
-  if (!email || !password) {
-    showAuthMessage("أدخل البريد الإلكتروني وكلمة المرور");
-    return;
-  }
+    if (!email || !password) {
+      showAuthMessage("أدخل البريد الإلكتروني وكلمة المرور");
+      return;
+    }
 
-  showAuthMessage("جاري إنشاء الحساب...");
+    showAuthMessage("جاري إنشاء الحساب...");
 
-  const { data, error } = await supabaseClient.auth.signUp({
-    email: email,
-    password: password
+    const { data, error } = await supabaseClient.auth.signUp({
+      email,
+      password
+    });
+
+    if (error) {
+      showAuthMessage(error.message);
+      return;
+    }
+
+    showAuthMessage(
+      data.session
+        ? "تم إنشاء الحساب بنجاح!"
+        : "تم إنشاء الحساب! افحص بريدك الإلكتروني لتأكيد الحساب."
+    );
   });
+}
 
-  if (error) {
-    showAuthMessage(error.message);
-    return;
-  }
+if (loginBtn) {
+  loginBtn.addEventListener("click", async () => {
+    const email = document.getElementById("authEmail").value.trim();
+    const password = document.getElementById("authPassword").value;
 
-  if (data.session) {
-    showAuthMessage("تم إنشاء الحساب بنجاح!");
-  } else {
-    showAuthMessage("تم إنشاء الحساب! افحص بريدك الإلكتروني لتأكيد الحساب.");
-  }
-});
+    if (!email || !password) {
+      showAuthMessage("أدخل البريد الإلكتروني وكلمة المرور");
+      return;
+    }
 
-loginBtn.addEventListener("click", async () => {
-  const email = document.getElementById("authEmail").value.trim();
-  const password = document.getElementById("authPassword").value;
+    showAuthMessage("جاري تسجيل الدخول...");
 
-  if (!email || !password) {
-    showAuthMessage("أدخل البريد الإلكتروني وكلمة المرور");
-    return;
-  }
+    const { error } = await supabaseClient.auth.signInWithPassword({
+      email,
+      password
+    });
 
-  showAuthMessage("جاري تسجيل الدخول...");
+    if (error) {
+      showAuthMessage(error.message);
+      return;
+    }
 
-  const { data, error } = await supabaseClient.auth.signInWithPassword({
-    email: email,
-    password: password
+    showAuthMessage("أهلاً بك! تم تسجيل الدخول بنجاح.");
   });
+}
 
-  if (error) {
-    showAuthMessage(error.message);
-    return;
-  }
 
-  showAuthMessage("أهلاً بك! تم تسجيل الدخول بنجاح.");
-});
-  }
-// إرسال المحتوى إلى قاعدة البيانات
+// إرسال المحتوى
 const addContentForm = document.getElementById("addContentForm");
 
 if (addContentForm) {
@@ -110,190 +113,55 @@ if (addContentForm) {
       return;
     }
 
-   const file = document.getElementById("contentFile").files[0];
-let filePath = null;
+    const file = document.getElementById("contentFile").files[0];
+    let filePath = null;
 
-if (file) {
-  if (file.size > 50 * 1024 * 1024) {
-    alert("حجم الملف أكبر من 50 ميجابايت.");
-    return;
-  }
+    if (file) {
+      if (file.size > 50 * 1024 * 1024) {
+        alert("حجم الملف أكبر من 50 ميجابايت.");
+        return;
+      }
 
-  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-  const uniqueName = `${Date.now()}-${safeName}`;
-  filePath = `${user.id}/${uniqueName}`;
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+      filePath = `${user.id}/${Date.now()}-${safeName}`;
 
-  const { error: uploadError } = await supabaseClient.storage
-    .from("community-content")
-    .upload(filePath, file, { upsert: false });
-
-  if (uploadError) {
-    alert("فشل رفع الملف: " + uploadError.message);
-    return;
-  }
-} const { error } = await supabaseClient
-      .from("submissions")
-      .insert({
-  title: title,
-  description: description,
-  category: category,
-  content_url: contentUrl || null,
-  storage_path: filePath,
-  user_id: user.id,
-  status: user.id === "b1880a75-2b76-4086-b5ac-39246dcf20d5" ? "approved" : "pending"
-});
-if (error) {
-  alert("حدث خطأ أثناء الإرسال: " + error.message);
-  return;
-}
-
-alert("تم نشر المحتوى بنجاح على HUSSEIN STORE.");
-addContentForm.reset();
-document.getElementById("notice").close();
-
-  });
-}   
-
-async function loadApprovedImages() {
-  const { data, error } = await supabaseClient
-    .from("submissions")
-    .select("title, description, storage_path")
-    .eq("status", "approved")
-    .eq("category", "photos")
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    console.error("خطأ في جلب الصور:", error);
-    return;
-  }
-
-  const section = document.createElement("section");
-  section.id = "approvedImages";
-
-  section.innerHTML = `
-    <h2 style="text-align:center; margin-bottom:25px;">
-      الصور المعتمدة
-    </h2>
-  `;
-
-  section.style.padding = "30px 15px";
-
-  const grid = document.createElement("div");
-  grid.style.display = "grid";
-  grid.style.gridTemplateColumns =
-    "repeat(auto-fit, minmax(220px, 1fr))";
-  grid.style.gap = "20px";
-  grid.style.maxWidth = "1100px";
-  grid.style.margin = "auto";
-
-  for (const item of data) {
-    if (!item.storage_path) continue;
-
-    const { data: file, error: fileError } =
-      await supabaseClient.storage
+      const { error: uploadError } = await supabaseClient.storage
         .from("community-content")
-        .createSignedUrl(item.storage_path, 3600);
+        .upload(filePath, file, { upsert: false });
 
-    if (fileError) {
-      console.error(fileError);
-      continue;
-    }
-
-    const card = document.createElement("div");
-    card.style.padding = "12px";
-    card.style.borderRadius = "14px";
-    card.style.background = "#ffffff";
-    card.style.boxShadow = "0 3px 12px rgba(0,0,0,0.12)";
-
-    const image = document.createElement("img");
-    image.src = file.signedUrl;
-    image.alt = item.title;
-    image.style.width = "100%";
-    image.style.aspectRatio = "4 / 3";
-    image.style.objectFit = "cover";
-    image.style.borderRadius = "10px";
-
-    const title = document.createElement("h3");
-    title.textContent = item.title;
-
-    const description = document.createElement("p");
-    description.textContent = item.description || "";
-
-    const favoriteButton = createFavoriteButton(item.storage_path);
-card.append(image, title, description, favoriteButton);
-    grid.appendChild(card);
-  }
-
-  section.appendChild(grid);
- document.getElementById("approvedImages").appendChild(section);
-}
-
-
-
-async function loadApprovedLinks() {
-  const { data, error } = await supabaseClient
-    .from("submissions")
-    .select("title, description, category, content_url")
-    .eq("status", "approved")
-    .in("category", ["games", "apps"])
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    console.error("خطأ في جلب الألعاب والتطبيقات:", error);
-    return;
-  }
-
-  const section = document.createElement("section");
-  section.className = "section";
-  section.style.padding = "25px 15px";
-
-  const grid = document.createElement("div");
-  grid.style.display = "grid";
-  grid.style.gridTemplateColumns = "repeat(auto-fit, minmax(220px, 1fr))";
-  grid.style.gap = "20px";
-
-  for (const item of data) {
-    const card = document.createElement("div");
-    card.style.padding = "18px";
-    card.style.borderRadius = "14px";
-    card.style.background = "#fff";
-    card.style.boxShadow = "0 3px 12px rgba(0,0,0,0.12)";
-
-    const title = document.createElement("h3");
-    title.textContent =
-      (item.category === "games" ? "🎮 " : "📱 ") + item.title;
-
-    const description = document.createElement("p");
-    description.textContent = item.description || "";
-
-  const favoriteButton = createFavoriteButton(item.content_url || item.title);
-card.append(title, description, favoriteButton);
-
-    if (item.content_url) {
-      try {
-        const url = new URL(item.content_url);
-
-        if (url.protocol === "https:" || url.protocol === "http:") {
-          const link = document.createElement("a");
-          link.href = url.href;
-          link.textContent = "فتح المحتوى";
-          link.target = "_blank";
-          link.rel = "noopener noreferrer";
-          card.appendChild(link);
-        }
-      } catch (e) {
-        console.error("رابط غير صالح:", item.content_url);
+      if (uploadError) {
+        alert("فشل رفع الملف: " + uploadError.message);
+        return;
       }
     }
 
-    grid.appendChild(card);
-  }
+    const { error } = await supabaseClient
+      .from("submissions")
+      .insert({
+        title,
+        description,
+        category,
+        content_url: contentUrl || null,
+        storage_path: filePath,
+        user_id: user.id,
+        status: user.id === "b1880a75-2b76-4086-b5ac-39246dcf20d5"
+          ? "approved"
+          : "pending"
+      });
 
-  section.innerHTML = "<h2>الألعاب والتطبيقات المعتمدة</h2>";
-  section.appendChild(grid);
+    if (error) {
+      alert("حدث خطأ أثناء الإرسال: " + error.message);
+      return;
+    }
 
-  document.getElementById("approvedImages")
-    .insertAdjacentElement("afterend", section);
+    alert("تم نشر المحتوى بنجاح على HUSSEIN STORE.");
+    addContentForm.reset();
+
+    const notice = document.getElementById("notice");
+    if (notice && notice.open) notice.close();
+
+    showPage();
+  });
 }
 
 
@@ -318,18 +186,212 @@ function toggleFavorite(itemId, button) {
 
 function createFavoriteButton(itemId) {
   const button = document.createElement("button");
-  const favorites = getFavorites();
 
-  button.textContent = favorites.includes(itemId) ? "❤️" : "🤍";
+  button.textContent = getFavorites().includes(itemId) ? "❤️" : "🤍";
   button.title = "إضافة إلى المفضلة";
 
-  button.addEventListener("click", function () {
+  button.addEventListener("click", () => {
     toggleFavorite(itemId, button);
   });
 
   return button;
 }
-// عرض المحتويات المحفوظة في المفضلة
+
+
+// تنسيق بطاقات المحتوى
+function createCard() {
+  const card = document.createElement("div");
+  card.style.padding = "15px";
+  card.style.borderRadius = "14px";
+  card.style.background = "var(--card-bg, #ffffff)";
+  card.style.color = "var(--card-color, #222222)";
+  card.style.boxShadow = "0 3px 12px rgba(0,0,0,0.12)";
+  return card;
+}
+
+function createGrid(container) {
+  if (!container) return null;
+
+  container.innerHTML = "";
+
+  const grid = document.createElement("div");
+  grid.style.display = "grid";
+  grid.style.gridTemplateColumns = "repeat(auto-fit, minmax(220px, 1fr))";
+  grid.style.gap = "20px";
+
+  container.appendChild(grid);
+  return grid;
+}
+
+
+// عرض الألعاب أو التطبيقات
+async function loadApprovedLinks(category) {
+  const containerId = category === "games" ? "gamesList" : "appsList";
+  const container = document.getElementById(containerId);
+  const grid = createGrid(container);
+
+  if (!grid) return;
+
+  const { data, error } = await supabaseClient
+    .from("submissions")
+    .select("title, description, category, content_url")
+    .eq("status", "approved")
+    .eq("category", category)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("خطأ في تحميل المحتوى:", error);
+    return;
+  }
+
+  for (const item of data || []) {
+    const card = createCard();
+
+    const title = document.createElement("h3");
+    title.textContent = (category === "games" ? "🎮 " : "📱 ") + item.title;
+
+    const description = document.createElement("p");
+    description.textContent = item.description || "";
+
+    card.append(title, description);
+    card.appendChild(createFavoriteButton(item.content_url || item.title));
+
+    if (item.content_url) {
+      try {
+        const url = new URL(item.content_url);
+
+        if (url.protocol === "https:" || url.protocol === "http:") {
+          const link = document.createElement("a");
+          link.href = url.href;
+          link.textContent = "فتح المحتوى";
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          card.appendChild(link);
+        }
+      } catch (error) {
+        console.error("رابط غير صالح:", item.content_url);
+      }
+    }
+
+    grid.appendChild(card);
+  }
+}
+
+
+// عرض الصور
+async function loadApprovedImages() {
+  const container = document.getElementById("photosList");
+  const grid = createGrid(container);
+
+  if (!grid) return;
+
+  const { data, error } = await supabaseClient
+    .from("submissions")
+    .select("title, description, storage_path")
+    .eq("status", "approved")
+    .eq("category", "photos")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("خطأ في تحميل الصور:", error);
+    return;
+  }
+
+  for (const item of data || []) {
+    if (!item.storage_path) continue;
+
+    const { data: file, error: fileError } = await supabaseClient.storage
+      .from("community-content")
+      .createSignedUrl(item.storage_path, 3600);
+
+    if (fileError) {
+      console.error(fileError);
+      continue;
+    }
+
+    const card = createCard();
+
+    const image = document.createElement("img");
+    image.src = file.signedUrl;
+    image.alt = item.title;
+    image.style.width = "100%";
+    image.style.aspectRatio = "4 / 3";
+    image.style.objectFit = "cover";
+    image.style.borderRadius = "10px";
+
+    const title = document.createElement("h3");
+    title.textContent = item.title;
+
+    const description = document.createElement("p");
+    description.textContent = item.description || "";
+
+    card.append(image, title, description);
+    card.appendChild(createFavoriteButton(item.storage_path));
+
+    grid.appendChild(card);
+  }
+}
+
+
+// عرض الفيديوهات
+async function loadApprovedVideos() {
+  const container = document.getElementById("videosList");
+  const grid = createGrid(container);
+
+  if (!grid) return;
+
+  const { data, error } = await supabaseClient
+    .from("submissions")
+    .select("title, description, content_url, storage_path")
+    .eq("status", "approved")
+    .eq("category", "videos")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("خطأ في تحميل الفيديوهات:", error);
+    return;
+  }
+
+  for (const item of data || []) {
+    const card = createCard();
+
+    const title = document.createElement("h3");
+    title.textContent = item.title;
+
+    const description = document.createElement("p");
+    description.textContent = item.description || "";
+
+    card.append(title, description);
+
+    let videoUrl = item.content_url || null;
+
+    if (item.storage_path) {
+      const { data: file, error: fileError } = await supabaseClient.storage
+        .from("community-content")
+        .createSignedUrl(item.storage_path, 3600);
+
+      if (!fileError) videoUrl = file.signedUrl;
+    }
+
+    if (videoUrl) {
+      const video = document.createElement("video");
+      video.src = videoUrl;
+      video.controls = true;
+      video.style.width = "100%";
+      video.style.borderRadius = "10px";
+      card.appendChild(video);
+    }
+
+    card.appendChild(
+      createFavoriteButton(item.storage_path || item.content_url || item.title)
+    );
+
+    grid.appendChild(card);
+  }
+}
+
+
+// عرض المفضلة
 async function loadFavorites() {
   const container = document.getElementById("favoritesList");
   if (!container) return;
@@ -356,7 +418,7 @@ async function loadFavorites() {
 
   container.innerHTML = "";
 
-  const savedItems = data.filter(item =>
+  const savedItems = (data || []).filter(item =>
     favorites.includes(item.storage_path) ||
     favorites.includes(item.content_url || item.title)
   );
@@ -367,13 +429,7 @@ async function loadFavorites() {
   }
 
   for (const item of savedItems) {
-    const card = document.createElement("div");
-    card.style.padding = "15px";
-    card.style.margin = "12px 0";
-    card.style.borderRadius = "12px";
-    card.style.background = "#ffffff";
-    card.style.color = "#222";
-    card.style.boxShadow = "0 3px 12px rgba(0,0,0,0.12)";
+    const card = createCard();
 
     const title = document.createElement("h3");
     title.textContent = item.title;
@@ -384,10 +440,9 @@ async function loadFavorites() {
     card.append(title, description);
 
     if (item.category === "photos" && item.storage_path) {
-      const { data: file, error: fileError } =
-        await supabaseClient.storage
-          .from("community-content")
-          .createSignedUrl(item.storage_path, 3600);
+      const { data: file, error: fileError } = await supabaseClient.storage
+        .from("community-content")
+        .createSignedUrl(item.storage_path, 3600);
 
       if (!fileError) {
         const image = document.createElement("img");
@@ -397,6 +452,20 @@ async function loadFavorites() {
         image.style.maxWidth = "300px";
         image.style.borderRadius = "10px";
         card.appendChild(image);
+      }
+    }
+
+    if (item.category === "videos" && item.storage_path) {
+      const { data: file, error: fileError } = await supabaseClient.storage
+        .from("community-content")
+        .createSignedUrl(item.storage_path, 3600);
+
+      if (!fileError) {
+        const video = document.createElement("video");
+        video.src = file.signedUrl;
+        video.controls = true;
+        video.style.width = "100%";
+        card.appendChild(video);
       }
     }
 
@@ -413,12 +482,50 @@ async function loadFavorites() {
   }
 }
 
-window.addEventListener("hashchange", () => {
-  if (location.hash === "#favorites") {
-    loadFavorites();
-  }
-});
 
-if (location.hash === "#favorites") {
-  loadFavorites();
+// التنقل بين صفحات الموقع
+function showPage() {
+  const page = location.hash.replace("#", "") || "home";
+
+  const categories = document.getElementById("categories");
+  const discover = document.querySelector(".discover");
+  const upload = document.getElementById("upload");
+  const favorites = document.getElementById("favorites");
+
+  const pages = {
+    games: document.getElementById("gamesPage"),
+    apps: document.getElementById("appsPage"),
+    photos: document.getElementById("photosPage"),
+    videos: document.getElementById("videosPage")
+  };
+
+  const isHome = page === "home";
+
+  if (categories) categories.style.display = isHome ? "" : "none";
+  if (discover) discover.style.display = isHome ? "" : "none";
+
+  if (upload) {
+    upload.style.display = isHome || page === "upload" ? "" : "none";
+  }
+
+  if (favorites) {
+    favorites.style.display = page === "favorites" ? "" : "none";
+  }
+
+  Object.entries(pages).forEach(([name, element]) => {
+    if (element) {
+      element.style.display = page === name ? "" : "none";
+    }
+  });
+
+  if (page === "games") loadApprovedLinks("games");
+  if (page === "apps") loadApprovedLinks("apps");
+  if (page === "photos") loadApprovedImages();
+  if (page === "videos") loadApprovedVideos();
+  if (page === "favorites") loadFavorites();
 }
+
+window.addEventListener("hashchange", showPage);
+showPage();
+
+
