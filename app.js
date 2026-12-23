@@ -769,7 +769,7 @@ async function addReviewsSection(card, submissionId) {
   async function loadReviews() {
     const { data, error } = await supabaseClient
       .from("reviews")
-      .select("rating, comment, created_at")
+      .select("rating, comment, display_name, created_at")
       .eq("submission_id", submissionId)
       .order("created_at", { ascending: false });
 
