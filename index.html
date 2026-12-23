@@ -386,6 +386,29 @@ languageSwitcher.addEventListener('click', () => {
 const savedLanguage = localStorage.getItem('husseinStoreLanguage') || 'ar';
 setLanguage(savedLanguage);
 </script>
+<!-- صفحة الملف الشخصي -->
+<div id="profilePage" style="display:none;max-width:850px;margin:30px auto;padding:20px;">
+  <div style="background:linear-gradient(135deg,#2563eb,#7c3aed);color:white;padding:30px;border-radius:18px;text-align:center;">
+    <div style="font-size:65px;">👤</div>
+    <h2 id="profileName">ملفي الشخصي</h2>
+    <p id="profileEmail"></p>
+  </div>
+
+  <div style="display:flex;gap:15px;flex-wrap:wrap;margin-top:20px;">
+    <div style="flex:1;min-width:130px;background:#e8f0ff;padding:20px;border-radius:14px;text-align:center;color:#222;">
+      <h2 id="profilePostsCount">0</h2>
+      <p>محتوياتي</p>
+    </div>
+
+    <div style="flex:1;min-width:130px;background:#e8f0ff;padding:20px;border-radius:14px;text-align:center;color:#222;">
+      <h2>❤️</h2>
+      <p>المفضلة</p>
+    </div>
+  </div>
+
+  <h3 style="margin-top:30px;">📦 المحتويات التي نشرتها</h3>
+  <div id="profilePosts"></div>
+</div>
 
 <script src="app.js"></script>
 
@@ -474,29 +497,6 @@ settingsToggle.addEventListener("click", function () {
   </div>
 </div>
 
-<!-- صفحة الملف الشخصي -->
-<div id="profilePage" style="display:none;max-width:850px;margin:30px auto;padding:20px;">
-  <div style="background:linear-gradient(135deg,#2563eb,#7c3aed);color:white;padding:30px;border-radius:18px;text-align:center;">
-    <div style="font-size:65px;">👤</div>
-    <h2 id="profileName">ملفي الشخصي</h2>
-    <p id="profileEmail"></p>
-  </div>
-
-  <div style="display:flex;gap:15px;flex-wrap:wrap;margin-top:20px;">
-    <div style="flex:1;min-width:130px;background:#e8f0ff;padding:20px;border-radius:14px;text-align:center;color:#222;">
-      <h2 id="profilePostsCount">0</h2>
-      <p>محتوياتي</p>
-    </div>
-
-    <div style="flex:1;min-width:130px;background:#e8f0ff;padding:20px;border-radius:14px;text-align:center;color:#222;">
-      <h2>❤️</h2>
-      <p>المفضلة</p>
-    </div>
-  </div>
-
-  <h3 style="margin-top:30px;">📦 المحتويات التي نشرتها</h3>
-  <div id="profilePosts"></div>
-</div>
 
 
 </body>
