@@ -234,7 +234,7 @@ async function loadApprovedLinks(category) {
 
   const { data, error } = await supabaseClient
     .from("submissions")
-    .select("title, description, category, content_url")
+    .select("id, title, description, category, content_url")
     .eq("status", "approved")
     .eq("category", category)
     .order("created_at", { ascending: false });
