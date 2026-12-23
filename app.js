@@ -219,7 +219,8 @@ async function loadApprovedImages() {
     const description = document.createElement("p");
     description.textContent = item.description || "";
 
-    card.append(image, title, description);
+    const favoriteButton = createFavoriteButton(item.storage_path);
+card.append(image, title, description, favoriteButton);
     grid.appendChild(card);
   }
 
