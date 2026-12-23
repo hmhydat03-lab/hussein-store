@@ -493,12 +493,12 @@ function showPage() {
   const favorites = document.getElementById("favorites");
 
   const pages = {
-    games: document.getElementById("gamesPage"),
-    apps: document.getElementById("appsPage"),
-    photos: document.getElementById("photosPage"),
-    videos: document.getElementById("videosPage")
-  };
-
+  games: document.getElementById("gamesPage"),
+  apps: document.getElementById("appsPage"),
+  photos: document.getElementById("photosPage"),
+  videos: document.getElementById("videosPage"),
+  profile: document.getElementById("profilePage")
+};
   const isHome = page === "home";
 
   if (categories) categories.style.display = isHome ? "" : "none";
@@ -523,6 +523,7 @@ function showPage() {
   if (page === "photos") loadApprovedImages();
   if (page === "videos") loadApprovedVideos();
   if (page === "favorites") loadFavorites();
+  if (page === "profile") loadUserProfile();
 }
 
 window.addEventListener("hashchange", showPage);
