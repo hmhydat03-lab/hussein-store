@@ -266,7 +266,8 @@ async function loadApprovedLinks() {
     const description = document.createElement("p");
     description.textContent = item.description || "";
 
-    card.append(title, description);
+  const favoriteButton = createFavoriteButton(item.content_url || item.title);
+card.append(title, description, favoriteButton);
 
     if (item.content_url) {
       try {
