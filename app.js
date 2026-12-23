@@ -875,3 +875,181 @@ async function addReviewsSection(card, submissionId) {
 
   await loadReviews();
 }
+// =================================
+// لوحة تحكم المدير HUSSEIN STORE
+// =================================
+
+const ADMIN_USER_ID = "b1880a75-2b76-4086-b5ac-39246dcf20d5";
+
+async function loadAdminDashboard() {
+  const adminPage = document.getElementById("adminPage");
+  const submissionsBox = document.getElementById("adminSubmissions");
+
+  if (!adminPage || !submissionsBox) return;
+
+  const { data: { user }, error: authError } =
+    await supabaseClient.auth.getUser();
+
+  if (authError || !user || user.id !== ADMIN_USER_ID) {
+    adminPage.style.display = "none";
+    alert("هذه الصفحة مخصصة لمدير الموقع فقط.");
+    return;
+  }
+
+  adminPage.style.display = "block";
+  submissionsBox.textContent = "جارٍ تحميل المنشورات...";
+
+  const { data, error } = await supabaseClient
+    .from("submissions")
+    .select("id,title,description,category,status,created_at")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    submissionsBox.textContent = "تعذر تحميل المنشورات: " + error.message;
+    console.error(error);
+    return;
+  }
+
+  const items = data || [];
+
+  document.getElementById("adminTotal").textContent = items.length;
+  document.getElementById("adminPending").textContent =
+    items.filter(item => item.status === "pending").length;
+  document.getElementById("adminApproved").textContent =
+    items.filter(item => item.status === "approved").length;
+
+  submissionsBox.replaceChildren();
+
+  if (!items.length) {
+    submissionsBox.textContent = "لا توجد منشورات حالياً.";
+    return;
+  }
+
+  items.forEach(item => {
+    const card = document.createElement("div");
+    card.style.cssText =
+      "padding:15px;margin:12px 0;border:1px solid #ddd;border-radius:12px;";
+
+    const title = document.createElement("h3");
+    title.textContent = item.title;
+
+    const description = document.createElement("p");
+    description.textContent = item.description || "";
+
+    const status = document.createElement("p");
+    status.textContent = "الحالة: " + item.status;
+
+    card.append(title, description, status);
+
+    if (item.status !== "approved") {
+      const approve = document.createElement("button");
+      approve.textContent = "✅ موافقة";
+
+      approve.addEventListener("click", async () => {
+        approve.disabled = true;
+
+        const { error } = await supabaseClient
+          .from("submissions")
+          .update({ status: "approved" })
+          .eq("id", item.id);
+
+        if (error) {
+          alert("فشلت الموافقة: " + error.message);
+          approve.disabled = false;
+          return;
+        }
+
+        await loadAdminDashboard();
+      });
+
+      card.appendChild(approve);
+    }
+
+    if (item.status !== "rejected") {
+      const reject = document.createElement("button");
+      reject.textContent = "❌ رفض";
+
+      reject.addEventListener("click", async () => {
+        if (!confirm("هل تريد رفض هذا المنشور؟")) return;
+
+        reject.disabled = true;
+
+        const { error } = await supabaseClient
+          .from("submissions")
+          .update({ status: "rejected" })
+          .eq("id", item.id);
+
+        if (error) {
+          alert("فشل الرفض: " + error.message);
+          reject.disabled = false;
+          return;
+        }
+
+        await loadAdminDashboard();
+      });
+
+      card.appendChild(reject);
+    }
+
+    const remove = document.createElement("button");
+    remove.textContent = "🗑️ حذف";
+    remove.style.marginRight = "8px";
+
+    remove.addEventListener("click", async () => {
+      if (!confirm("هل أنت متأكد من حذف المنشور نهائياً؟")) return;
+
+      remove.disabled = true;
+
+      const { error } = await supabaseClient
+        .from("submissions")
+        .delete()
+        .eq("id", item.id);
+
+      if (error) {
+        alert("فشل الحذف: " + error.message);
+        remove.disabled = false;
+        return;
+      }
+
+      await loadAdminDashboard();
+    });
+
+    card.appendChild(remove);
+    submissionsBox.appendChild(card);
+  });
+}
+
+
+// زر دخول لوحة المدير
+function setupAdminDashboard() {
+  const adminPage = document.getElementById("adminPage");
+
+  if (!adminPage) return;
+
+  const nav = document.querySelector("nav");
+
+  if (nav && !document.getElementById("adminLink")) {
+    const link = document.createElement("a");
+    link.id = "adminLink";
+    link.href = "#admin";
+    link.textContent = "🛠️ لوحة المدير";
+    link.style.cssText = "padding:10px;display:inline-block;";
+    nav.appendChild(link);
+  }
+
+  if (location.hash === "#admin") {
+    loadAdminDashboard();
+  }
+}
+
+supabaseClient.auth.onAuthStateChange((event, session) => {
+  if (session) {
+    setupAdminDashboard();
+  }
+});
+
+window.addEventListener("hashchange", () => {
+  if (location.hash === "#admin") {
+    loadAdminDashboard();
+  }
+});
