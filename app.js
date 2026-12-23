@@ -274,8 +274,7 @@ async function loadApprovedLinks(category) {
     }
 
     grid.appendChild(card);
-    await addReviewsSection(card, item.id);
-    
+await addReviewsSection(card, item.id);
   }
 }
 
