@@ -287,7 +287,7 @@ async function loadApprovedImages() {
 
   const { data, error } = await supabaseClient
     .from("submissions")
-    .select("title, description, storage_path")
+   .select("id, title, description, storage_path")
     .eq("status", "approved")
     .eq("category", "photos")
     .order("created_at", { ascending: false });
@@ -342,7 +342,7 @@ async function loadApprovedVideos() {
 
   const { data, error } = await supabaseClient
     .from("submissions")
-    .select("title, description, content_url, storage_path")
+   .select("id, title, description, content_url, storage_path")
     .eq("status", "approved")
     .eq("category", "videos")
     .order("created_at", { ascending: false });
