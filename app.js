@@ -228,7 +228,7 @@ card.append(image, title, description, favoriteButton);
  document.getElementById("approvedImages").appendChild(section);
 }
 
-loadApprovedImages();
+
 
 async function loadApprovedLinks() {
   const { data, error } = await supabaseClient
@@ -296,7 +296,7 @@ card.append(title, description, favoriteButton);
     .insertAdjacentElement("afterend", section);
 }
 
-loadApprovedLinks();
+
 // نظام المفضلة ❤️
 function getFavorites() {
   return JSON.parse(localStorage.getItem("husseinFavorites") || "[]");
