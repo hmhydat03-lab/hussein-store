@@ -720,5 +720,137 @@ showPage = function () {
 };
 
 window.addEventListener("hashchange", showPage);
+// ===============================
+// نظام التعليقات والتقييمات
+// ===============================
+
+async function addReviewsSection(card, submissionId) {
+  if (!card || !submissionId) return;
+
+  const section = document.createElement("div");
+  section.className = "reviews-section";
+  section.style.cssText = "margin-top:15px;padding:12px;border-top:1px solid #ddd;";
+
+  const heading = document.createElement("h3");
+  heading.textContent = "⭐ التقييمات والتعليقات";
+
+  const summary = document.createElement("p");
+  summary.textContent = "جارٍ تحميل التقييمات...";
+
+  const reviewsList = document.createElement("div");
+
+  const form = document.createElement("div");
+  form.style.cssText = "display:grid;gap:8px;margin-top:12px;";
+
+  const rating = document.createElement("select");
+  rating.innerHTML = `
+    <option value="5">⭐⭐⭐⭐⭐ - 5</option>
+    <option value="4">⭐⭐⭐⭐ - 4</option>
+    <option value="3">⭐⭐⭐ - 3</option>
+    <option value="2">⭐⭐ - 2</option>
+    <option value="1">⭐ - 1</option>
+  `;
+
+  const comment = document.createElement("textarea");
+  comment.placeholder = "اكتب تعليقك هنا...";
+  comment.maxLength = 1000;
+
+  const submit = document.createElement("button");
+  submit.textContent = "إرسال التقييم";
+
+  const message = document.createElement("p");
+
+  form.append(rating, comment, submit, message);
+  section.append(heading, summary, reviewsList, form);
+  card.appendChild(section);
+
+  async function loadReviews() {
+    const { data, error } = await supabaseClient
+      .from("reviews")
+      .select("rating, comment, created_at")
+      .eq("submission_id", submissionId)
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      summary.textContent = "تعذر تحميل التقييمات.";
+      return;
+    }
+
+    const average = data.length
+      ? (data.reduce((sum, review) => sum + review.rating, 0) / data.length).toFixed(1)
+      : "0";
+
+    summary.textContent = `⭐ ${average} من 5 — ${data.length} تقييم`;
+
+    reviewsList.replaceChildren();
+
+    if (!data.length) {
+      reviewsList.textContent = "لا توجد تعليقات حتى الآن.";
+      return;
+    }
+
+    data.forEach(review => {
+      const item = document.createElement("div");
+      item.style.cssText = "padding:8px;margin-top:8px;background:#8882;border-radius:8px;";
+
+      const stars = document.createElement("strong");
+      stars.textContent = "⭐".repeat(review.rating);
+
+      const text = document.createElement("p");
+      text.textContent = review.comment;
+
+      item.append(stars, text);
+      reviewsList.appendChild(item);
+    });
+  }
+
+  submit.addEventListener("click", async () => {
+    message.textContent = "";
+
+    const { data: sessionData } = await supabaseClient.auth.getSession();
+    const user = sessionData.session?.user;
+
+    if (!user) {
+      message.textContent = "سجّل الدخول أولاً لإضافة تقييم.";
+      return;
+    }
+
+    const text = comment.value.trim();
+
+    if (!text) {
+      message.textContent = "اكتب تعليقك أولاً.";
+      return;
+    }
+
+    submit.disabled = true;
+    submit.textContent = "جارٍ الإرسال...";
+
+    const { error } = await supabaseClient
+      .from("reviews")
+      .upsert({
+        submission_id: submissionId,
+        user_id: user.id,
+        rating: Number(rating.value),
+        comment: text
+      }, {
+        onConflict: "submission_id,user_id"
+      });
+
+    submit.disabled = false;
+    submit.textContent = "إرسال التقييم";
+
+    if (error) {
+      message.textContent = "حدث خطأ أثناء إرسال التقييم.";
+      console.error(error);
+      return;
+    }
+
+    message.textContent = "تم حفظ تقييمك بنجاح!";
+    comment.value = "";
+    await loadReviews();
+  });
+
+  await loadReviews();
+}
 
 
