@@ -514,8 +514,53 @@ settingsToggle.addEventListener("click", function () {
     <div id="notificationsList">لا توجد إشعارات حالياً</div>
   </div>
 </div>
+  <!-- لوحة تحكم المدير -->
+<div id="adminPage" style="display:none;max-width:1100px;margin:30px auto;padding:20px;">
 
+  <h2 style="text-align:center;">🛠️ لوحة تحكم المدير</h2>
 
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px;margin:20px 0;">
+
+    <div class="admin-stat">
+      <h3>📦 المنشورات</h3>
+      <p id="adminTotal">0</p>
+    </div>
+
+    <div class="admin-stat">
+      <h3>⏳ بانتظار الموافقة</h3>
+      <p id="adminPending">0</p>
+    </div>
+
+    <div class="admin-stat">
+      <h3>✅ المنشورات المقبولة</h3>
+      <p id="adminApproved">0</p>
+    </div>
+
+  </div>
+
+  <h3>📋 إدارة المنشورات</h3>
+
+  <div id="adminSubmissions">
+    جارٍ تحميل المنشورات...
+  </div>
+
+</div>
+
+<style>
+.admin-stat {
+  background:var(--card-bg,#fff);
+  color:var(--card-color,#222);
+  padding:18px;
+  border-radius:14px;
+  text-align:center;
+  box-shadow:0 3px 12px #0002;
+}
+
+.admin-stat p {
+  font-size:25px;
+  font-weight:bold;
+}
+</style>
 
 </body>
 </html>
