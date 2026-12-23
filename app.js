@@ -217,8 +217,7 @@ function createGrid(container) {
   grid.style.display = "grid";
   grid.style.gridTemplateColumns = "repeat(auto-fit, minmax(220px, 1fr))";
   grid.style.gap = "20px";
-
-  container.appendChild(grid);
+    container.appendChild(grid);
   return grid;
 }
 
@@ -388,6 +387,7 @@ async function loadApprovedVideos() {
     );
 
     grid.appendChild(card);
+    await addReviewsSection(card, item.id);
   }
 }
 
@@ -437,8 +437,7 @@ async function loadFavorites() {
 
     const description = document.createElement("p");
     description.textContent = item.description || "";
-
-    card.append(title, description);
+        card.append(title, description);
 
     if (item.category === "photos" && item.storage_path) {
       const { data: file, error: fileError } = await supabaseClient.storage
@@ -657,8 +656,7 @@ async function loadUserProfile() {
     .select("id,title,description,category,status")
     .eq("user_id", user.id)
     .order("created_at", { ascending: false });
-
-  if (error) {
+    if (error) {
     console.error("Profile error:", error.message);
     posts.textContent = "تعذر تحميل المحتويات.";
     return;
@@ -774,32 +772,40 @@ async function addReviewsSection(card, submissionId) {
 
     if (error) {
       summary.textContent = "تعذر تحميل التقييمات.";
+      console.error("Reviews load error:", error);
       return;
     }
 
-    const average = data.length
-      ? (data.reduce((sum, review) => sum + review.rating, 0) / data.length).toFixed(1)
+    const reviews = data || [];
+    const average = reviews.length
+      ? (
+          reviews.reduce((sum, review) => sum + Number(review.rating || 0), 0) /
+          reviews.length
+        ).toFixed(1)
       : "0";
 
-    summary.textContent = `⭐ ${average} من 5 — ${data.length} تقييم`;
-
+    summary.textContent = `⭐ ${average} من 5 — ${reviews.length} تقييم`;
     reviewsList.replaceChildren();
 
-    if (!data.length) {
+    if (!reviews.length) {
       reviewsList.textContent = "لا توجد تعليقات حتى الآن.";
       return;
     }
 
-        const name = document.createElement("strong");
+    reviews.forEach(review => {
+      const item = document.createElement("div");
+      item.style.cssText = "padding:10px 0;border-bottom:1px solid #eee;";
+
+      const name = document.createElement("strong");
       name.textContent = review.display_name || "مستخدم HUSSEIN STORE";
 
       const stars = document.createElement("strong");
-      stars.textContent = "⭐".repeat(review.rating);
+      stars.textContent = "⭐".repeat(Number(review.rating) || 0);
 
-      const text = document.createElement("p");
-      text.textContent = review.comment;
+      const reviewText = document.createElement("p");
+      reviewText.textContent = review.comment || "";
 
-      item.append(name, document.createElement("br"), stars, text);
+      item.append(name, document.createElement("br"), stars, reviewText);
       reviewsList.appendChild(item);
     });
   }
@@ -807,7 +813,15 @@ async function addReviewsSection(card, submissionId) {
   submit.addEventListener("click", async () => {
     message.textContent = "";
 
-    const { data: sessionData } = await supabaseClient.auth.getSession();
+    const { data: sessionData, error: sessionError } =
+      await supabaseClient.auth.getSession();
+
+    if (sessionError) {
+      message.textContent = "تعذر التحقق من تسجيل الدخول.";
+      console.error(sessionError);
+      return;
+    }
+
     const user = sessionData.session?.user;
 
     if (!user) {
@@ -815,33 +829,42 @@ async function addReviewsSection(card, submissionId) {
       return;
     }
 
-    const text = comment.value.trim();
+    const reviewComment = comment.value.trim();
 
-    if (!text) {
+    if (!reviewComment) {
       message.textContent = "اكتب تعليقك أولاً.";
       return;
     }
+
+    const displayName =
+      user.user_metadata?.full_name ||
+      user.user_metadata?.name ||
+      "مستخدم HUSSEIN STORE";
 
     submit.disabled = true;
     submit.textContent = "جارٍ الإرسال...";
 
     const { error } = await supabaseClient
       .from("reviews")
-      .upsert({
-        submission_id: submissionId,
-        user_id: user.id,
-        rating: Number(rating.value),
-        comment: text
-      }, {
-        onConflict: "submission_id,user_id"
-      });
+      .upsert(
+        {
+          submission_id: submissionId,
+          user_id: user.id,
+          rating: Number(rating.value),
+          comment: reviewComment,
+          display_name: displayName
+        },
+        {
+          onConflict: "submission_id,user_id"
+        }
+      );
 
     submit.disabled = false;
     submit.textContent = "إرسال التقييم";
 
     if (error) {
       message.textContent = "حدث خطأ أثناء إرسال التقييم.";
-      console.error(error);
+      console.error("Review save error:", error);
       return;
     }
 
