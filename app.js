@@ -628,4 +628,96 @@ supabaseClient.auth.onAuthStateChange((event, session) => {
   }
 });
 
+// نظام الملف الشخصي 👤
+
+async function loadUserProfile() {
+  const { data: { user }, error: authError } =
+    await supabaseClient.auth.getUser();
+
+  if (authError || !user) {
+    alert("سجّل الدخول أولاً لعرض ملفك الشخصي.");
+    return;
+  }
+
+  const profilePage = document.getElementById("profilePage");
+  const name = document.getElementById("profileName");
+  const email = document.getElementById("profileEmail");
+  const count = document.getElementById("profilePostsCount");
+  const posts = document.getElementById("profilePosts");
+
+  name.textContent =
+    user.user_metadata?.full_name || "مستخدم HUSSEIN STORE";
+
+  email.textContent = user.email || "";
+
+  const { data, error } = await supabaseClient
+    .from("submissions")
+    .select("id,title,description,category,status")
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("Profile error:", error.message);
+    posts.textContent = "تعذر تحميل المحتويات.";
+    return;
+  }
+
+  count.textContent = data.length;
+  posts.innerHTML = "";
+
+  if (data.length === 0) {
+    posts.textContent = "لم تنشر أي محتوى حتى الآن.";
+  }
+
+  data.forEach(item => {
+    const card = document.createElement("div");
+    card.style.cssText =
+      "padding:15px;margin:12px 0;border:1px solid #ddd;border-radius:12px;";
+
+    const title = document.createElement("h3");
+    title.textContent = item.title;
+
+    const description = document.createElement("p");
+    description.textContent = item.description || "";
+
+    const status = document.createElement("small");
+    status.textContent =
+      item.status === "approved" ? "✅ منشور" : "⏳ بانتظار المراجعة";
+
+    card.append(title, description, status);
+    posts.appendChild(card);
+  });
+}
+
+// إضافة رابط الملف الشخصي
+const profileLink = document.createElement("a");
+profileLink.href = "#profile";
+profileLink.textContent = "👤 ملفي الشخصي";
+profileLink.style.cssText = "padding:10px;display:inline-block;";
+
+const nav = document.querySelector("nav");
+if (nav && !document.querySelector('[href="#profile"]')) {
+  nav.appendChild(profileLink);
+}
+
+// عرض صفحة الملف الشخصي
+const originalShowPage = showPage;
+
+showPage = function () {
+  if (location.hash === "#profile") {
+    document.querySelectorAll(
+      "#gamesPage,#appsPage,#photosPage,#videosPage,#profilePage,#favorites,#approvedImages"
+    ).forEach(page => page.style.display = "none");
+
+    document.getElementById("profilePage").style.display = "block";
+    loadUserProfile();
+    return;
+  }
+
+  originalShowPage();
+  document.getElementById("profilePage").style.display = "none";
+};
+
+window.addEventListener("hashchange", showPage);
+
 
