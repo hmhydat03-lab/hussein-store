@@ -329,3 +329,96 @@ function createFavoriteButton(itemId) {
 
   return button;
 }
+// عرض المحتويات المحفوظة في المفضلة
+async function loadFavorites() {
+  const container = document.getElementById("favoritesList");
+  if (!container) return;
+
+  container.innerHTML = "<p>جاري تحميل المفضلة...</p>";
+
+  const favorites = getFavorites();
+
+  if (favorites.length === 0) {
+    container.innerHTML = "<p>لم تضف أي محتوى للمفضلة بعد ❤️</p>";
+    return;
+  }
+
+  const { data, error } = await supabaseClient
+    .from("submissions")
+    .select("title, description, category, content_url, storage_path")
+    .eq("status", "approved");
+
+  if (error) {
+    container.textContent = "حدث خطأ أثناء تحميل المفضلة.";
+    console.error(error);
+    return;
+  }
+
+  container.innerHTML = "";
+
+  const savedItems = data.filter(item =>
+    favorites.includes(item.storage_path) ||
+    favorites.includes(item.content_url || item.title)
+  );
+
+  if (savedItems.length === 0) {
+    container.textContent = "لا توجد عناصر محفوظة حالياً.";
+    return;
+  }
+
+  for (const item of savedItems) {
+    const card = document.createElement("div");
+    card.style.padding = "15px";
+    card.style.margin = "12px 0";
+    card.style.borderRadius = "12px";
+    card.style.background = "#ffffff";
+    card.style.color = "#222";
+    card.style.boxShadow = "0 3px 12px rgba(0,0,0,0.12)";
+
+    const title = document.createElement("h3");
+    title.textContent = item.title;
+
+    const description = document.createElement("p");
+    description.textContent = item.description || "";
+
+    card.append(title, description);
+
+    if (item.category === "photos" && item.storage_path) {
+      const { data: file, error: fileError } =
+        await supabaseClient.storage
+          .from("community-content")
+          .createSignedUrl(item.storage_path, 3600);
+
+      if (!fileError) {
+        const image = document.createElement("img");
+        image.src = file.signedUrl;
+        image.alt = item.title;
+        image.style.width = "100%";
+        image.style.maxWidth = "300px";
+        image.style.borderRadius = "10px";
+        card.appendChild(image);
+      }
+    }
+
+    if (item.content_url) {
+      const link = document.createElement("a");
+      link.href = item.content_url;
+      link.textContent = "فتح المحتوى";
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      card.appendChild(link);
+    }
+
+    container.appendChild(card);
+  }
+}
+
+window.addEventListener("hashchange", () => {
+  if (location.hash === "#favorites") {
+    loadFavorites();
+  }
+});
+
+if (location.hash === "#favorites") {
+  loadFavorites();
+}
