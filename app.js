@@ -331,6 +331,7 @@ async function loadApprovedImages() {
     card.appendChild(createFavoriteButton(item.storage_path));
 
     grid.appendChild(card);
+    await addReviewsSection(card, item.id);
   }
 }
 
