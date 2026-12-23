@@ -1,4 +1,3 @@
-
 const SUPABASE_URL = "https://dkimvglwmgzmnmsplwbh.supabase.co";
 
 // ضع مفتاح Supabase الحالي هنا بين علامتي التنصيص
@@ -826,18 +825,11 @@ async function addReviewsSection(card, submissionId) {
     submit.disabled = true;
     submit.textContent = "جارٍ الإرسال...";
 
-    submit.disabled = true;
-    submit.textContent = "جارٍ الإرسال...";
-
-    const displayName =
-      user.user_metadata?.full_name || "مستخدم HUSSEIN STORE";
-
     const { error } = await supabaseClient
       .from("reviews")
       .upsert({
         submission_id: submissionId,
         user_id: user.id,
-        display_name: displayName,
         rating: Number(rating.value),
         comment: text
       }, {
@@ -860,5 +852,3 @@ async function addReviewsSection(card, submissionId) {
 
   await loadReviews();
 }
-
-
