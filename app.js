@@ -791,9 +791,8 @@ async function addReviewsSection(card, submissionId) {
       return;
     }
 
-    data.forEach(review => {
-      const item = document.createElement("div");
-      item.style.cssText = "padding:8px;margin-top:8px;background:#8882;border-radius:8px;";
+        const name = document.createElement("strong");
+      name.textContent = review.display_name || "مستخدم HUSSEIN STORE";
 
       const stars = document.createElement("strong");
       stars.textContent = "⭐".repeat(review.rating);
@@ -801,7 +800,7 @@ async function addReviewsSection(card, submissionId) {
       const text = document.createElement("p");
       text.textContent = review.comment;
 
-      item.append(stars, text);
+      item.append(name, document.createElement("br"), stars, text);
       reviewsList.appendChild(item);
     });
   }
