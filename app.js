@@ -528,4 +528,104 @@ function showPage() {
 window.addEventListener("hashchange", showPage);
 showPage();
 
+// نظام الإشعارات 🔔
+
+async function loadNotifications() {
+  const { data: notifications, error } = await supabaseClient
+    .from("notifications")
+    .select("id, title, message, is_read, created_at")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("Notifications error:", error.message);
+    return;
+  }
+
+  const count = document.getElementById("notificationCount");
+  const list = document.getElementById("notificationsList");
+
+  if (!count || !list) return;
+
+  const unread = notifications.filter(item => !item.is_read);
+  count.textContent = unread.length;
+
+  if (notifications.length === 0) {
+    list.textContent = "لا توجد إشعارات حالياً";
+    return;
+  }
+
+  list.innerHTML = "";
+
+  notifications.forEach(item => {
+    const notification = document.createElement("div");
+    notification.style.padding = "10px";
+    notification.style.borderBottom = "1px solid #ddd";
+    notification.style.cursor = "pointer";
+    notification.style.background = item.is_read ? "#fff" : "#e8f3ff";
+
+    const title = document.createElement("strong");
+    title.textContent = item.title;
+
+    const message = document.createElement("p");
+    message.textContent = item.message;
+
+    notification.append(title, message);
+
+    notification.addEventListener("click", async () => {
+      if (!item.is_read) {
+        const { error } = await supabaseClient
+          .from("notifications")
+          .update({ is_read: true })
+          .eq("id", item.id);
+
+        if (error) {
+          console.error("Mark notification error:", error.message);
+          return;
+        }
+
+        loadNotifications();
+      }
+    });
+
+    list.appendChild(notification);
+  });
+}
+
+function setupNotifications() {
+  const button = document.getElementById("notificationButton");
+  const panel = document.getElementById("notificationPanel");
+
+  if (!button || !panel) return;
+
+  button.addEventListener("click", () => {
+    panel.style.display =
+      panel.style.display === "none" ? "block" : "none";
+
+    if (panel.style.display === "block") {
+      loadNotifications();
+    }
+  });
+
+  loadNotifications();
+}
+
+// تشغيل الإشعارات عند وجود مستخدم مسجل الدخول
+supabaseClient.auth.getSession().then(({ data, error }) => {
+  if (error) {
+    console.error("Session error:", error.message);
+    return;
+  }
+
+  if (data.session) {
+    setupNotifications();
+  }
+});
+
+// تشغيلها بعد تسجيل الدخول
+supabaseClient.auth.onAuthStateChange((event, session) => {
+  if (event === "SIGNED_IN" && session) {
+    setupNotifications();
+  }
+});
+
 
