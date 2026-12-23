@@ -464,6 +464,16 @@ settingsToggle.addEventListener("click", function () {
 
 </script>
 
+<div id="notificationArea" style="position:fixed;bottom:20px;left:20px;z-index:9999;">
+  <button id="notificationButton" style="font-size:22px;padding:12px;border-radius:50%;border:0;cursor:pointer;">
+    🔔 <span id="notificationCount">0</span>
+  </button>
+  <div id="notificationPanel" style="display:none;background:white;color:#222;width:280px;max-height:350px;overflow:auto;padding:15px;border-radius:12px;box-shadow:0 4px 15px #0003;margin-top:8px;">
+    <h3>الإشعارات</h3>
+    <div id="notificationsList">لا توجد إشعارات حالياً</div>
+  </div>
+</div>
+
 </body>
 </html>
 ```
