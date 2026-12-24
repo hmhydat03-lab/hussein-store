@@ -908,6 +908,7 @@ async function loadAdminDashboard() {
   }
 
   adminPage.style.display = "block";
+  await loadAdminUsers();
   submissionsBox.textContent = "جارٍ تحميل المنشورات...";
 
   const { data, error } = await supabaseClient
