@@ -497,7 +497,8 @@ function showPage() {
   apps: document.getElementById("appsPage"),
   photos: document.getElementById("photosPage"),
   videos: document.getElementById("videosPage"),
-  profile: document.getElementById("profilePage")
+  profile: document.getElementById("profilePage"),
+  admin: document.getElementById("adminPage")
 };
   const isHome = page === "home";
 
