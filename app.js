@@ -501,6 +501,9 @@ function showPage() {
   admin: document.getElementById("adminPage")
 };
   const isHome = page === "home";
+  if (page === "admin") {
+  loadAdminDashboard();
+}
 
   if (categories) categories.style.display = isHome ? "" : "none";
   if (discover) discover.style.display = isHome ? "" : "none";
