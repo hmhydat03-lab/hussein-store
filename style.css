@@ -1,68 +1,51 @@
 @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap');
-:root{--bg:#0b0d14;--panel:#141824;--muted:#9aa2b4;--text:#f5f7fb;--accent:#8b5cf6}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:Cairo,Arial,sans-serif}.top{height:76px;display:flex;align-items:center;justify-content:space-between;padding:0 7%;border-bottom:1px solid #ffffff12;background:#0b0d14eF;position:sticky;top:0;z-index:5}.brand{font-size:20px;font-weight:900;color:white;text-decoration:none;letter-spacing:.5px}.brand span{color:#a78bfa}.top nav{display:flex;gap:30px}.top nav a{color:#c4c9d5;text-decoration:none;font-size:14px}.top nav a:hover{color:white}.login,.cta,.upload-card button,dialog button:not(.close){border:0;border-radius:12px;padding:10px 20px;background:var(--accent);color:white;font:700 14px Cairo;cursor:pointer}.hero{min-height:460px;padding:90px 10%;position:relative;overflow:hidden;background:radial-gradient(ellipse at 78% 35%,#492b833d,transparent 38%),linear-gradient(120deg,#111522,#0b0d14)}.eyebrow,small{color:#b49aff;font-weight:700}.hero h1{font-size:clamp(40px,6vw,68px);line-height:1.25;margin:14px 0}.hero h1 em{font-style:normal;color:#a78bfa}.hero p,.upload p{color:var(--muted);font-size:16px}.cta{display:inline-block;text-decoration:none;margin-top:22px;padding:13px 22px}.cta b{margin-right:12px}.orb{position:absolute;border:1px solid #a78bfa33;border-radius:50%;pointer-events:none}.orb1{width:330px;height:330px;right:65%;top:60px}.orb2{width:220px;height:220px;right:69%;top:115px}.section{padding:65px 9%}.section-head{display:flex;justify-content:space-between;align-items:end;margin-bottom:25px}.section h2,.upload h2{font-size:30px;margin:5px 0}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.tile{padding:25px 22px;border-radius:20px;min-height:205px;text-decoration:none;color:white;border:1px solid #ffffff12;transition:.2s}.tile:hover{transform:translateY(-5px);border-color:#a78bfa88}.game{background:linear-gradient(145deg,#25204a,#171827)}.apps{background:linear-gradient(145deg,#173b43,#151e2b)}.photos{background:linear-gradient(145deg,#493020,#1d1b25)}.videos{background:linear-gradient(145deg,#43233b,#1b1a2a)}.symbol{font-size:30px}.tile h3{font-size:20px;margin:8px 0 0}.tile p{color:#b4bac9;font-size:13px;margin:3px 0 15px}.tile span{font-size:12px;color:#c5b4ff}.discover{padding-top:20px}.search{width:100%;background:#151a27;border:1px solid #ffffff1c;border-radius:14px;padding:17px 18px;color:white;font:14px Cairo;outline:none}.search:focus{border-color:#9b7af6}.empty{text-align:center;padding:48px 15px;color:var(--muted)}.empty div{font-size:35px;color:#a78bfa}.empty h3{color:#e7e9f0;margin-bottom:5px}.empty p{font-size:13px}.no-match{text-align:center;color:var(--muted)}.upload{margin:25px 9% 75px;padding:38px;border-radius:24px;background:linear-gradient(110deg,#201a3d,#171c2b);display:flex;justify-content:space-between;align-items:center;gap:30px}.upload-card{background:#0e111b;border:1px solid #ffffff16;border-radius:18px;padding:25px;min-width:260px;text-align:center}.upload-icon{font-size:32px;color:#b49aff}.upload-card h3{margin:5px}.upload-card p{font-size:12px}.upload-card button{margin-top:8px}footer{border-top:1px solid #ffffff14;padding:25px 9%;display:flex;justify-content:space-between;align-items:center;color:#9299aa;font-size:12px}footer b{color:white;font-size:15px}dialog{background:#171b29;color:white;border:1px solid #ffffff2a;border-radius:18px;padding:28px;max-width:360px;text-align:center;font-family:Cairo}dialog::backdrop{background:#000b}.close{position:absolute;left:12px;top:12px;background:transparent;border:0;color:white;font-size:18px;cursor:pointer}dialog p{color:#aeb5c5;font-size:13px}@media(max-width:760px){.top{padding:0 5%;height:65px}.top nav{display:none}.hero{padding:75px 7%;min-height:420px}.orb1{right:55%;opacity:.5}.section{padding:48px 6%}.grid{grid-template-columns:repeat(2,1fr)}.upload{margin:15px 6% 50px;padding:25px;display:block}.upload-card{margin-top:25px}footer{padding:22px 6%;gap:10px;flex-wrap:wrap}}
-/* الوضع الداكن */
-body.dark-mode {
-  background: #121212;
-  color: #f5f5f5;
-}
 
-body.dark-mode header,
-body.dark-mode nav,
-body.dark-mode section,
-body.dark-mode .section,
-body.dark-mode .card {
-  background-color: #1e1e1e;
-  color: #f5f5f5;
-}
+/* =========================
+   المتغيرات الأساسية
+========================= */
 
-body.dark-mode input,
-body.dark-mode textarea,
-body.dark-mode select {
-  background: #2b2b2b;
-  color: white;
-  border-color: #555;
-}
-
-body.dark-mode a {
-  color: #80bfff;
-}
 :root {
   --main-color: #2563eb;
+  --accent: var(--main-color);
+
+  --bg: #0b0d14;
+  --panel: #141824;
+  --card-bg: #171b29;
+  --card-color: #f5f7fb;
+
+  --muted: #9aa2b4;
+  --text: #f5f7fb;
+  --border: #ffffff18;
+
+  --input-bg: #151a27;
+  --input-text: #ffffff;
+
+  --accent-light: #a78bfa;
 }
 
-button,
-nav a,
-.section h2 {
-  transition: 0.3s ease;
+* {
+  box-sizing: border-box;
 }
 
-.theme-blue {
-  --main-color: #2563eb;
-}
-
-.theme-green {
-  --main-color: #16a34a;
-}
-
-.theme-purple {
-  --main-color: #9333ea;
-}
-
-.theme-red {
-  --main-color: #dc2626;
-}
-
-button {
-  accent-color: var(--main-color);
+html {
+  scroll-behavior: smooth;
 }
 
 body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Cairo, Arial, sans-serif;
+  font-size: 16px;
+  transition: background .25s ease, color .25s ease;
+
   --accent-color: var(--main-color);
 }
 
-body button:not(#themeSwitcher):not(#languageSwitcher) {
-  border-color: var(--accent-color);
-}
+/* =========================
+   ألوان الموقع
+========================= */
+
 body.theme-blue {
   --main-color: #2563eb;
 }
@@ -79,14 +62,925 @@ body.theme-red {
   --main-color: #dc2626;
 }
 
-/* تطبيق اللون المختار */
-button:not(#themeSwitcher):not(#languageSwitcher),
-.nav a,
-.section-head h2 {
-  background-color: var(--main-color);
+button {
+  font-family: Cairo, Arial, sans-serif;
+  accent-color: var(--main-color);
+  transition: .25s ease;
+}
+
+/* =========================
+   الوضع الفاتح
+========================= */
+
+body:not(.dark-mode) {
+  --bg: #f5f7fb;
+  --panel: #ffffff;
+  --card-bg: #ffffff;
+  --card-color: #222222;
+
+  --muted: #687386;
+  --text: #202534;
+  --border: #00000018;
+
+  --input-bg: #ffffff;
+  --input-text: #222222;
+
+  background: var(--bg);
+  color: var(--text);
+}
+
+body:not(.dark-mode) .top {
+  background: rgba(255,255,255,.95);
+  border-bottom-color: #00000015;
+}
+
+body:not(.dark-mode) .brand {
+  color: #202534;
+}
+
+body:not(.dark-mode) .top nav a {
+  color: #50596b;
+}
+
+body:not(.dark-mode) .top nav a:hover {
+  color: var(--main-color);
+}
+
+body:not(.dark-mode) .hero {
+  background:
+    radial-gradient(ellipse at 78% 35%, #492b8320, transparent 38%),
+    linear-gradient(120deg, #ffffff, #edf1fa);
+}
+
+body:not(.dark-mode) .hero h1 {
+  color: #202534;
+}
+
+body:not(.dark-mode) .hero p,
+body:not(.dark-mode) .upload p {
+  color: #687386;
+}
+
+body:not(.dark-mode) .search {
+  background: #ffffff;
+  color: #222222;
+  border-color: #00000020;
+}
+
+body:not(.dark-mode) .empty h3 {
+  color: #30394a;
+}
+
+body:not(.dark-mode) .upload {
+  background: linear-gradient(110deg, #e8e5fa, #edf1fa);
+}
+
+body:not(.dark-mode) .upload-card {
+  background: #ffffff;
+  border-color: #00000015;
+}
+
+body:not(.dark-mode) .upload-card h3 {
+  color: #222222;
+}
+
+body:not(.dark-mode) footer {
+  border-top-color: #00000018;
+}
+
+body:not(.dark-mode) footer b {
+  color: #202534;
+}
+
+body:not(.dark-mode) dialog {
+  background: #ffffff;
+  color: #222222;
+  border-color: #00000020;
+}
+
+body:not(.dark-mode) dialog input,
+body:not(.dark-mode) dialog textarea,
+body:not(.dark-mode) dialog select {
+  background: #f5f7fb;
+  color: #222222;
+  border-color: #d5d9e2;
+}
+
+body:not(.dark-mode) .close {
+  color: #222222;
+}
+
+/* =========================
+   رأس الموقع
+========================= */
+
+.top {
+  height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 7%;
+
+  border-bottom: 1px solid var(--border);
+  background: rgba(11,13,20,.94);
+
+  position: sticky;
+  top: 0;
+  z-index: 100;
+
+  backdrop-filter: blur(12px);
+}
+
+.brand {
+  font-size: 20px;
+  font-weight: 900;
+  color: white;
+  text-decoration: none;
+  letter-spacing: .5px;
+}
+
+.brand span {
+  color: var(--main-color);
+}
+
+.top nav {
+  display: flex;
+  gap: 30px;
+}
+
+.top nav a {
+  color: #c4c9d5;
+  text-decoration: none;
+  font-size: 14px;
+  transition: .2s ease;
+}
+
+.top nav a:hover {
   color: white;
 }
 
-a {
+.login {
+  border: 0;
+  border-radius: 12px;
+  padding: 10px 20px;
+  background: var(--main-color);
+  color: white;
+  font: 700 14px Cairo;
+  cursor: pointer;
+}
+
+.login:hover {
+  filter: brightness(1.12);
+  transform: translateY(-2px);
+}
+
+/* =========================
+   الواجهة الرئيسية
+========================= */
+
+.hero {
+  min-height: 460px;
+  padding: 90px 10%;
+  position: relative;
+  overflow: hidden;
+
+  background:
+    radial-gradient(ellipse at 78% 35%, #492b833d, transparent 38%),
+    linear-gradient(120deg, #111522, #0b0d14);
+}
+
+.eyebrow,
+small {
   color: var(--main-color);
+  font-weight: 700;
+}
+
+.hero h1 {
+  font-size: clamp(40px, 6vw, 68px);
+  line-height: 1.25;
+  margin: 14px 0;
+}
+
+.hero h1 em {
+  font-style: normal;
+  color: var(--main-color);
+}
+
+.hero p,
+.upload p {
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.cta {
+  display: inline-block;
+  text-decoration: none;
+  margin-top: 22px;
+  padding: 13px 22px;
+
+  border-radius: 12px;
+  background: var(--main-color);
+  color: white;
+
+  font-weight: 700;
+  transition: .2s ease;
+}
+
+.cta:hover {
+  filter: brightness(1.12);
+  transform: translateY(-3px);
+}
+
+.cta b {
+  margin-right: 12px;
+}
+
+.orb {
+  position: absolute;
+  border: 1px solid color-mix(in srgb, var(--main-color) 35%, transparent);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.orb1 {
+  width: 330px;
+  height: 330px;
+  right: 65%;
+  top: 60px;
+}
+
+.orb2 {
+  width: 220px;
+  height: 220px;
+  right: 69%;
+  top: 115px;
+}
+
+/* =========================
+   الأقسام
+========================= */
+
+.section {
+  padding: 65px 9%;
+}
+
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  margin-bottom: 25px;
+}
+
+.section h2,
+.upload h2 {
+  font-size: 30px;
+  margin: 5px 0;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.tile {
+  padding: 25px 22px;
+  border-radius: 20px;
+  min-height: 205px;
+
+  text-decoration: none;
+  color: white;
+
+  border: 1px solid #ffffff12;
+  transition: .2s ease;
+}
+
+.tile:hover {
+  transform: translateY(-5px);
+  border-color: var(--main-color);
+}
+
+.game {
+  background: linear-gradient(145deg, #25204a, #171827);
+}
+
+.apps {
+  background: linear-gradient(145deg, #173b43, #151e2b);
+}
+
+.photos {
+  background: linear-gradient(145deg, #493020, #1d1b25);
+}
+
+.videos {
+  background: linear-gradient(145deg, #43233b, #1b1a2a);
+}
+
+.symbol {
+  font-size: 30px;
+}
+
+.tile h3 {
+  font-size: 20px;
+  margin: 8px 0 0;
+}
+
+.tile p {
+  color: #b4bac9;
+  font-size: 13px;
+  margin: 3px 0 15px;
+}
+
+.tile span {
+  font-size: 12px;
+  color: #c5b4ff;
+}
+
+/* =========================
+   صفحات الأقسام
+========================= */
+
+#gamesPage,
+#appsPage,
+#photosPage,
+#videosPage {
+  padding: 35px 9%;
+  min-height: 250px;
+}
+
+#gamesPage h2,
+#appsPage h2,
+#photosPage h2,
+#videosPage h2 {
+  margin-bottom: 25px;
+}
+
+#gamesList,
+#appsList,
+#photosList,
+#videosList,
+#favoritesList,
+#profilePosts,
+#results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 18px;
+}
+
+/* =========================
+   البحث
+========================= */
+
+.discover {
+  padding-top: 20px;
+}
+
+.search {
+  width: 100%;
+  background: var(--input-bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+
+  padding: 17px 18px;
+  color: var(--input-text);
+
+  font: 14px Cairo;
+  outline: none;
+}
+
+.search:focus {
+  border-color: var(--main-color);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--main-color) 15%, transparent);
+}
+
+.empty {
+  text-align: center;
+  padding: 48px 15px;
+  color: var(--muted);
+}
+
+.empty div {
+  font-size: 35px;
+  color: var(--main-color);
+}
+
+.empty h3 {
+  color: var(--text);
+  margin-bottom: 5px;
+}
+
+.empty p {
+  font-size: 13px;
+}
+
+.no-match {
+  text-align: center;
+  color: var(--muted);
+}
+
+/* =========================
+   بطاقات المحتوى
+========================= */
+
+.card {
+  background: var(--card-bg);
+  color: var(--card-color);
+
+  border: 1px solid var(--border);
+  border-radius: 16px;
+
+  padding: 18px;
+  box-shadow: 0 4px 15px #00000012;
+
+  min-width: 0;
+  overflow: hidden;
+
+  transition: .2s ease;
+}
+
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 22px #00000020;
+}
+
+.card h3 {
+  margin-top: 0;
+  overflow-wrap: anywhere;
+}
+
+.card p {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.card img,
+.card video {
+  width: 100%;
+  max-height: 300px;
+  object-fit: contain;
+  border-radius: 12px;
+  display: block;
+  margin-bottom: 12px;
+}
+
+.card a {
+  color: var(--main-color);
+  overflow-wrap: anywhere;
+}
+
+.card button {
+  margin: 5px 3px;
+}
+
+/* =========================
+   أزرار عامة
+========================= */
+
+button {
+  cursor: pointer;
+}
+
+button:not(#themeSwitcher):not(#languageSwitcher):not(#settingsToggle) {
+  border-color: var(--main-color);
+}
+
+button:not(#themeSwitcher):not(#languageSwitcher):not(#settingsToggle):hover {
+  filter: brightness(1.1);
+}
+
+/* =========================
+   إضافة المحتوى
+========================= */
+
+.upload {
+  margin: 25px 9% 75px;
+  padding: 38px;
+  border-radius: 24px;
+
+  background: linear-gradient(110deg, #201a3d, #171c2b);
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 30px;
+}
+
+.upload-card {
+  background: #0e111b;
+  border: 1px solid #ffffff16;
+  border-radius: 18px;
+
+  padding: 25px;
+  min-width: 260px;
+  text-align: center;
+}
+
+.upload-icon {
+  font-size: 32px;
+  color: var(--main-color);
+}
+
+.upload-card h3 {
+  margin: 5px;
+}
+
+.upload-card p {
+  font-size: 12px;
+}
+
+.upload-card button {
+  margin-top: 8px;
+}
+
+/* =========================
+   التذييل
+========================= */
+
+footer {
+  border-top: 1px solid var(--border);
+  padding: 25px 9%;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  color: var(--muted);
+  font-size: 12px;
+}
+
+footer b {
+  color: var(--text);
+  font-size: 15px;
+}
+
+/* =========================
+   النوافذ
+========================= */
+
+dialog {
+  background: #171b29;
+  color: white;
+
+  border: 1px solid #ffffff2a;
+  border-radius: 18px;
+
+  padding: 28px;
+  width: min(92%, 450px);
+  max-width: 450px;
+
+  text-align: center;
+  font-family: Cairo, Arial, sans-serif;
+}
+
+dialog::backdrop {
+  background: #000b;
+  backdrop-filter: blur(3px);
+}
+
+dialog form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: right;
+}
+
+dialog label {
+  font-weight: 700;
+  margin-top: 5px;
+}
+
+dialog input,
+dialog textarea,
+dialog select {
+  width: 100%;
+  padding: 12px;
+
+  background: #252a39;
+  color: white;
+
+  border: 1px solid #ffffff25;
+  border-radius: 10px;
+
+  font: 14px Cairo;
+  outline: none;
+}
+
+dialog input:focus,
+dialog textarea:focus,
+dialog select:focus {
+  border-color: var(--main-color);
+}
+
+dialog textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+dialog button:not(.close) {
+  border: 0;
+  border-radius: 12px;
+  padding: 10px 20px;
+
+  background: var(--main-color);
+  color: white;
+
+  font: 700 14px Cairo;
+  cursor: pointer;
+}
+
+dialog button:not(.close):hover {
+  filter: brightness(1.1);
+}
+
+.close {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+
+  background: transparent;
+  border: 0;
+
+  color: white;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+/* =========================
+   تسجيل الدخول
+========================= */
+
+#loginDialog input {
+  margin: 7px 0;
+}
+
+#authMessage {
+  overflow-wrap: anywhere;
+}
+
+/* =========================
+   الإشعارات
+========================= */
+
+#notificationArea {
+  direction: rtl;
+}
+
+#notificationButton {
+  background: var(--main-color);
+  color: white;
+  box-shadow: 0 4px 15px #0003;
+}
+
+#notificationPanel {
+  background: var(--card-bg) !important;
+  color: var(--card-color) !important;
+  border: 1px solid var(--border);
+}
+
+#notificationPanel h3 {
+  margin-top: 0;
+}
+
+/* =========================
+   الملف الشخصي
+========================= */
+
+#profilePage {
+  color: var(--text);
+}
+
+#profilePosts {
+  margin-top: 15px;
+}
+
+/* =========================
+   لوحة المدير
+========================= */
+
+#adminPage {
+  color: var(--text);
+}
+
+#adminPage h2,
+#adminPage h3 {
+  color: var(--text);
+}
+
+#adminPage input {
+  background: var(--input-bg);
+  color: var(--input-text);
+  border: 1px solid var(--border);
+  font: 14px Cairo;
+  outline: none;
+}
+
+#adminPage input:focus {
+  border-color: var(--main-color);
+}
+
+.admin-stat {
+  background: var(--card-bg);
+  color: var(--card-color);
+  padding: 18px;
+  border-radius: 14px;
+  text-align: center;
+  box-shadow: 0 3px 12px #0002;
+  border: 1px solid var(--border);
+}
+
+.admin-stat p {
+  font-size: 25px;
+  font-weight: bold;
+  color: var(--main-color);
+}
+
+/* =========================
+   لوحة الإعدادات
+========================= */
+
+#settingsToggle {
+  background: #222;
+  color: white;
+}
+
+#settingsPanel {
+  border: 1px solid #00000015;
+}
+
+body.dark-mode #settingsPanel {
+  background: #252525;
+  color: white;
+}
+
+body.dark-mode #settingsPanel select {
+  background: #333;
+  color: white;
+  border-color: #555;
+}
+
+/* =========================
+   الوضع الداكن
+========================= */
+
+body.dark-mode {
+  background: #121212;
+  color: #f5f5f5;
+}
+
+body.dark-mode input,
+body.dark-mode textarea,
+body.dark-mode select {
+  background: #2b2b2b;
+  color: white;
+  border-color: #555;
+}
+
+/* =========================
+   الشاشات المتوسطة
+========================= */
+
+@media (max-width: 1000px) {
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .top {
+    padding: 0 5%;
+  }
+
+  .top nav {
+    gap: 16px;
+  }
+
+  .section {
+    padding: 50px 6%;
+  }
+
+  .upload {
+    margin-left: 6%;
+    margin-right: 6%;
+  }
+}
+
+/* =========================
+   الهواتف
+========================= */
+
+@media (max-width: 760px) {
+
+  .top {
+    padding: 0 5%;
+    height: 65px;
+  }
+
+  .top nav {
+    display: none;
+  }
+
+  .brand {
+    font-size: 17px;
+  }
+
+  .hero {
+    padding: 75px 7%;
+    min-height: 420px;
+  }
+
+  .hero h1 {
+    font-size: clamp(35px, 9vw, 52px);
+  }
+
+  .orb1 {
+    right: 55%;
+    opacity: .5;
+  }
+
+  .orb2 {
+    right: 65%;
+    opacity: .5;
+  }
+
+  .section {
+    padding: 48px 6%;
+  }
+
+  .section h2,
+  .upload h2 {
+    font-size: 25px;
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .tile {
+    padding: 18px 14px;
+    min-height: 190px;
+  }
+
+  .tile h3 {
+    font-size: 17px;
+  }
+
+  .upload {
+    margin: 15px 6% 50px;
+    padding: 25px;
+    display: block;
+  }
+
+  .upload-card {
+    margin-top: 25px;
+    min-width: 0;
+  }
+
+  footer {
+    padding: 22px 6%;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  #gamesPage,
+  #appsPage,
+  #photosPage,
+  #videosPage {
+    padding: 25px 6%;
+  }
+
+  #gamesList,
+  #appsList,
+  #photosList,
+  #videosList,
+  #favoritesList,
+  #profilePosts,
+  #results {
+    grid-template-columns: 1fr;
+  }
+
+  #notificationPanel {
+    width: min(280px, 85vw) !important;
+  }
+}
+
+/* =========================
+   الهواتف الصغيرة
+========================= */
+
+@media (max-width: 380px) {
+
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .login {
+    padding: 8px 13px;
+  }
+
+  .hero h1 {
+    font-size: 34px;
+  }
+
+  #settingsPanel {
+    width: 200px;
+  }
 }
