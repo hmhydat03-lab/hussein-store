@@ -1052,7 +1052,73 @@ function setupAdminDashboard() {
     loadAdminDashboard();
   }
 }
+// =================================
+// إدارة المستخدمين
+// =================================
 
+async function loadAdminUsers() {
+  const box = document.getElementById("adminUsers");
+  const search = document.getElementById("adminUserSearch");
+
+  if (!box) return;
+
+  const { data: { user } } = await supabaseClient.auth.getUser();
+
+  if (!user || user.id !== ADMIN_USER_ID) {
+    box.textContent = "غير مصرح لك بعرض المستخدمين.";
+    return;
+  }
+
+  const { data, error } = await supabaseClient
+    .from("profiles")
+    .select("id,email,display_name,created_at")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    box.textContent = "تعذر تحميل المستخدمين: " + error.message;
+    return;
+  }
+
+  function renderUsers(query = "") {
+    box.replaceChildren();
+
+    const users = (data || []).filter(item =>
+      (item.email || "").toLowerCase().includes(query.toLowerCase()) ||
+      (item.display_name || "").toLowerCase().includes(query.toLowerCase())
+    );
+
+    if (!users.length) {
+      box.textContent = "لا يوجد مستخدمون مطابقون.";
+      return;
+    }
+
+    users.forEach(item => {
+      const card = document.createElement("div");
+      card.style.cssText =
+        "padding:15px;margin:12px 0;border:1px solid #ddd;border-radius:12px;";
+
+      const name = document.createElement("h3");
+      name.textContent = item.display_name || "مستخدم HUSSEIN STORE";
+
+      const email = document.createElement("p");
+      email.textContent = "📧 " + (item.email || "لا يوجد بريد");
+
+      const date = document.createElement("p");
+      date.textContent = "📅 تاريخ التسجيل: " +
+        new Date(item.created_at).toLocaleDateString("ar-JO");
+
+      card.append(name, email, date);
+      box.appendChild(card);
+    });
+  }
+
+  renderUsers();
+
+  if (search && !search.dataset.connected) {
+    search.addEventListener("input", () => renderUsers(search.value));
+    search.dataset.connected = "true";
+  }
+}
 supabaseClient.auth.onAuthStateChange((event, session) => {
   if (session) {
     setupAdminDashboard();
