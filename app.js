@@ -501,6 +501,13 @@ function showPage() {
   admin: document.getElementById("adminPage")
 };
   const isHome = page === "home";
+  const main = document.getElementById("home");
+const header = document.querySelector("header");
+const footer = document.querySelector("footer");
+
+if (main) main.style.display = page === "admin" ? "none" : "";
+if (header) header.style.display = page === "admin" ? "none" : "";
+if (footer) footer.style.display = page === "admin" ? "none" : "";
   if (page === "admin") {
   loadAdminDashboard();
 }
