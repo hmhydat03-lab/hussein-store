@@ -1,582 +1,650 @@
-```html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HUSSEIN STORE</title>
-<link rel="stylesheet" href="style.css">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>HUSSEIN STORE</title>
 
-<style>
-#settingsToggle {
-  position: fixed;
-  top: 15px;
-  left: 15px;
-  z-index: 10001;
-  padding: 11px 16px;
-  border: none;
-  border-radius: 10px;
-  background: #222;
-  color: white;
-  cursor: pointer;
-  font-weight: bold;
-}
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-#settingsPanel {
-  position: fixed;
-  top: 65px;
-  left: 15px;
-  z-index: 10000;
-  width: 220px;
-  padding: 15px;
-  border-radius: 14px;
-  background: white;
-  color: #222;
-  box-shadow: 0 4px 18px rgba(0,0,0,.2);
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
+  <style>
+    #settingsToggle {
+      position: fixed;
+      top: 15px;
+      left: 15px;
+      z-index: 10001;
+      padding: 11px 16px;
+      border: none;
+      border-radius: 10px;
+      background: #222;
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+    }
 
-#settingsPanel[hidden] {
-  display: none;
-}
+    #settingsPanel {
+      position: fixed;
+      top: 65px;
+      left: 15px;
+      z-index: 10000;
+      width: 220px;
+      padding: 15px;
+      border-radius: 14px;
+      background: white;
+      color: #222;
+      box-shadow: 0 4px 18px rgba(0,0,0,.2);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
 
-#settingsPanel button,
-#settingsPanel select {
-  width: 100%;
-  padding: 10px;
-  border-radius: 8px;
-  border: 1px solid #ccc;
-  cursor: pointer;
-}
+    #settingsPanel[hidden] {
+      display: none;
+    }
 
-#settingsPanel label {
-  font-weight: bold;
-}
+    #settingsPanel button,
+    #settingsPanel select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+    }
 
-#fontSettings {
-  display: flex;
-  gap: 6px;
-}
+    #settingsPanel label {
+      font-weight: bold;
+    }
 
-#fontSettings button {
-  flex: 1;
-}
+    #fontSettings {
+      display: flex;
+      gap: 6px;
+    }
 
-body.dark-mode #settingsPanel {
-  background: #252525;
-  color: white;
-}
+    #fontSettings button {
+      flex: 1;
+    }
 
-body.dark-mode #settingsPanel select {
-  background: #333;
-  color: white;
-  border-color: #555;
-}
-</style>
+    body.dark-mode #settingsPanel {
+      background: #252525;
+      color: white;
+    }
+
+    body.dark-mode #settingsPanel select {
+      background: #333;
+      color: white;
+      border-color: #555;
+    }
+
+    .admin-stat {
+      background: var(--card-bg, #fff);
+      color: var(--card-color, #222);
+      padding: 18px;
+      border-radius: 14px;
+      text-align: center;
+      box-shadow: 0 3px 12px #0002;
+    }
+
+    .admin-stat p {
+      font-size: 25px;
+      font-weight: bold;
+    }
+  </style>
 </head>
 
 <body>
 
-<button id="settingsToggle" type="button">⚙️ الإعدادات</button>
+  <!-- الإعدادات -->
+  <button id="settingsToggle" type="button">⚙️ الإعدادات</button>
 
-<div id="settingsPanel" hidden>
+  <div id="settingsPanel" hidden>
 
-  <button id="themeSwitcher" type="button">🌙 الوضع الداكن</button>
+    <button id="themeSwitcher" type="button">🌙 الوضع الداكن</button>
 
-  <div>
-    <label for="colorSwitcher">🎨 لون الموقع</label>
-    <select id="colorSwitcher">
-      <option value="blue">أزرق</option>
-      <option value="green">أخضر</option>
-      <option value="purple">بنفسجي</option>
-      <option value="red">أحمر</option>
-    </select>
-  </div>
-
-  <div>
-    <label>🔠 حجم الخط</label>
-    <div id="fontSettings">
-      <button id="increaseFont" type="button">A+</button>
-      <button id="decreaseFont" type="button">A-</button>
-      <button id="resetFont" type="button">إعادة</button>
-    </div>
-  </div>
-
-  <button id="languageSwitcher" type="button">English 🇬🇧</button>
-
-</div>
-
-<header class="top">
-  <a class="brand" href="#home">HUSSEIN <span>STORE</span></a>
-  <nav>
-    <a href="#home" data-ar="الرئيسية" data-en="Home">الرئيسية</a>
-    <a href="#categories" data-ar="الأقسام" data-en="Categories">الأقسام</a>
-    <a href="#upload" data-ar="أضف محتوى" data-en="Add Content">أضف محتوى</a>
-    <a href="#favorites" data-ar="مفضلاتي ❤️" data-en="My Favorites ❤️">مفضلاتي ❤️</a>
-  </nav>
-  <button class="login" onclick="document.getElementById('loginDialog').showModal()"
-    data-ar="دخول" data-en="Login">دخول</button>
-</header>
-
-<main id="home">
-
-<section class="hero">
-  <div class="eyebrow"
-    data-ar="كل شيء تحبه، في مكان واحد"
-    data-en="Everything you love, in one place">
-    كل شيء تحبه، في مكان واحد
-  </div>
-
-  <h1 data-ar="اكتشف. شارك.<br><em>حمّل واستمتع.</em>"
-      data-en="Discover. Share.<br><em>Download & Enjoy.</em>">
-    اكتشف. شارك.<br><em>حمّل واستمتع.</em>
-  </h1>
-
-  <p data-ar="منصة HUSSEIN STORE للألعاب والتطبيقات والصور والفيديوهات."
-     data-en="HUSSEIN STORE platform for games, apps, photos and videos.">
-    منصة HUSSEIN STORE للألعاب والتطبيقات والصور والفيديوهات.
-  </p>
-
-  <a class="cta" href="#categories">
-    <span data-ar="استكشف المحتوى" data-en="Explore Content">استكشف المحتوى</span>
-    <b>←</b>
-  </a>
-
-  <div class="orb orb1"></div>
-  <div class="orb orb2"></div>
-</section>
-
-<section class="section" id="categories">
-  <div class="section-head">
     <div>
-      <small data-ar="تصفّح حسب اهتمامك" data-en="Browse by interest">تصفّح حسب اهتمامك</small>
-      <h2 data-ar="الأقسام الرئيسية" data-en="Main Categories">الأقسام الرئيسية</h2>
+      <label for="colorSwitcher">🎨 لون الموقع</label>
+      <select id="colorSwitcher">
+        <option value="blue">أزرق</option>
+        <option value="green">أخضر</option>
+        <option value="purple">بنفسجي</option>
+        <option value="red">أحمر</option>
+      </select>
     </div>
-  </div>
 
-  <div class="grid">
-    <a class="tile game" href="#games">
-      <div class="symbol">🎮</div>
-      <h3 data-ar="الألعاب" data-en="Games">الألعاب</h3>
-      <p data-ar="اكتشف ألعاب جديدة" data-en="Discover new games">اكتشف ألعاب جديدة</p>
-      <span data-ar="استكشف القسم ←" data-en="Explore Section ←">استكشف القسم ←</span>
-    </a>
-
-   <a class="tile apps" href="#apps">
-      <div class="symbol">📱</div>
-      <h3 data-ar="التطبيقات" data-en="Apps">التطبيقات</h3>
-      <p data-ar="تطبيقات وأدوات مفيدة" data-en="Useful apps and tools">تطبيقات وأدوات مفيدة</p>
-      <span data-ar="استكشف القسم ←" data-en="Explore Section ←">استكشف القسم ←</span>
-    </a>
-
-   <a class="tile photos" href="#photos">
-      <div class="symbol">🖼️</div>
-      <h3 data-ar="الصور" data-en="Photos">الصور</h3>
-      <p data-ar="صور وخلفيات متنوعة" data-en="Photos and wallpapers">صور وخلفيات متنوعة</p>
-      <span data-ar="استكشف القسم ←" data-en="Explore Section ←">استكشف القسم ←</span>
-    </a>
-
-   <a class="tile videos" href="#videos">
-      <div class="symbol">🎬</div>
-      <h3 data-ar="الفيديوهات" data-en="Videos">الفيديوهات</h3>
-      <p data-ar="شاهد وشارك الفيديوهات" data-en="Watch and share videos">شاهد وشارك الفيديوهات</p>
-      <span data-ar="استكشف القسم ←" data-en="Explore Section ←">استكشف القسم ←</span>
-    </a>
-  </div>
-</section>
-
-<div id="approvedImages" style="display:none;"></div>
-<div id="gamesPage" style="display:none;">
-<h2>🎮 الألعاب</h2>
-<div id="gamesList"></div>
-</div>
-<div id="appsPage" style="display:none;">
-<h2>📱 التطبيقات</h2>
-<div id="appsList"></div>
-</div>
-<div id="photosPage" style="display:none;">
-<h2>🖼️ الصور</h2>
-<div id="photosList"></div>
-</div>
-<div id="videosPage" style="display:none;">
-<h2>🎬 الفيديوهات</h2>
-<div id="videosList"></div>
-</div>
-
-<section class="section discover">
-  <div class="section-head">
     <div>
-      <small data-ar="ابحث عمّا تريد" data-en="Search what you want">ابحث عمّا تريد</small>
-      <h2 data-ar="استكشف المتجر" data-en="Explore the Store">استكشف المتجر</h2>
+      <label>🔠 حجم الخط</label>
+      <div id="fontSettings">
+        <button id="increaseFont" type="button">A+</button>
+        <button id="decreaseFont" type="button">A-</button>
+        <button id="resetFont" type="button">إعادة</button>
+      </div>
     </div>
+
+    <button id="languageSwitcher" type="button">English 🇬🇧</button>
+
   </div>
 
-  <input id="search" class="search"
-    placeholder="ابحث عن لعبة، تطبيق، صورة أو فيديو..."
-    data-placeholder-ar="ابحث عن لعبة، تطبيق، صورة أو فيديو..."
-    data-placeholder-en="Search for a game, app, photo or video..."
-    oninput="filterCards()">
+  <!-- رأس الموقع -->
+  <header class="top">
+    <a class="brand" href="#home">HUSSEIN <span>STORE</span></a>
 
-  <div class="empty" id="empty">
-    <div>✦</div>
-    <h3 data-ar="المتجر جاهز لاستقبال المحتوى"
-        data-en="The store is ready for content">
-      المتجر جاهز لاستقبال المحتوى
-    </h3>
-    <p data-ar="أول ما تتم إضافة منشورات معتمدة، ستظهر هنا."
-       data-en="Approved posts will appear here.">
-      أول ما تتم إضافة منشورات معتمدة، ستظهر هنا.
-    </p>
-  </div>
+    <nav>
+      <a href="#home" data-ar="الرئيسية" data-en="Home">الرئيسية</a>
+      <a href="#categories" data-ar="الأقسام" data-en="Categories">الأقسام</a>
+      <a href="#upload" data-ar="أضف محتوى" data-en="Add Content">أضف محتوى</a>
+      <a href="#favorites" data-ar="مفضلاتي ❤️" data-en="My Favorites ❤️">مفضلاتي ❤️</a>
+    </nav>
 
-  <div id="results" class="results"></div>
-</section>
+    <button class="login"
+      onclick="document.getElementById('loginDialog').showModal()"
+      data-ar="دخول"
+      data-en="Login">دخول</button>
+  </header>
 
-<section class="upload" id="upload">
-  <div>
-    <small data-ar="شاركنا اكتشافاتك" data-en="Share your discoveries">شاركنا اكتشافاتك</small>
+  <!-- محتوى المتجر -->
+  <main id="home">
 
-    <h2 data-ar="عندك شيء مميز؟<br>شاركه مع الجميع."
-        data-en="Have something special?<br>Share it with everyone.">
-      عندك شيء مميز؟<br>شاركه مع الجميع.
-    </h2>
+    <!-- الواجهة الرئيسية -->
+    <section class="hero">
 
-    <p data-ar="أرسل محتواك ليتم مراجعته قبل ظهوره للزوار."
-       data-en="Submit your content to be reviewed before appearing to visitors.">
-      أرسل محتواك ليتم مراجعته قبل ظهوره للزوار.
-    </p>
-  </div>
+      <div class="eyebrow"
+        data-ar="كل شيء تحبه، في مكان واحد"
+        data-en="Everything you love, in one place">
+        كل شيء تحبه، في مكان واحد
+      </div>
 
-  <div class="upload-card">
-    <div class="upload-icon">＋</div>
+      <h1
+        data-ar="اكتشف. شارك.<br><em>حمّل واستمتع.</em>"
+        data-en="Discover. Share.<br><em>Download & Enjoy.</em>">
+        اكتشف. شارك.<br><em>حمّل واستمتع.</em>
+      </h1>
+
+      <p
+        data-ar="منصة HUSSEIN STORE للألعاب والتطبيقات والصور والفيديوهات."
+        data-en="HUSSEIN STORE platform for games, apps, photos and videos.">
+        منصة HUSSEIN STORE للألعاب والتطبيقات والصور والفيديوهات.
+      </p>
+
+      <a class="cta" href="#categories">
+        <span data-ar="استكشف المحتوى" data-en="Explore Content">استكشف المحتوى</span>
+        <b>←</b>
+      </a>
+
+      <div class="orb orb1"></div>
+      <div class="orb orb2"></div>
+
+    </section>
+
+    <!-- الأقسام -->
+    <section class="section" id="categories">
+
+      <div class="section-head">
+        <div>
+          <small data-ar="تصفّح حسب اهتمامك" data-en="Browse by interest">تصفّح حسب اهتمامك</small>
+          <h2 data-ar="الأقسام الرئيسية" data-en="Main Categories">الأقسام الرئيسية</h2>
+        </div>
+      </div>
+
+      <div class="grid">
+
+        <a class="tile game" href="#games">
+          <div class="symbol">🎮</div>
+          <h3 data-ar="الألعاب" data-en="Games">الألعاب</h3>
+          <p data-ar="اكتشف ألعاب جديدة" data-en="Discover new games">اكتشف ألعاب جديدة</p>
+          <span data-ar="استكشف القسم ←" data-en="Explore Section ←">استكشف القسم ←</span>
+        </a>
+
+        <a class="tile apps" href="#apps">
+          <div class="symbol">📱</div>
+          <h3 data-ar="التطبيقات" data-en="Apps">التطبيقات</h3>
+          <p data-ar="تطبيقات وأدوات مفيدة" data-en="Useful apps and tools">تطبيقات وأدوات مفيدة</p>
+          <span data-ar="استكشف القسم ←" data-en="Explore Section ←">استكشف القسم ←</span>
+        </a>
+
+        <a class="tile photos" href="#photos">
+          <div class="symbol">🖼️</div>
+          <h3 data-ar="الصور" data-en="Photos">الصور</h3>
+          <p data-ar="صور وخلفيات متنوعة" data-en="Photos and wallpapers">صور وخلفيات متنوعة</p>
+          <span data-ar="استكشف القسم ←" data-en="Explore Section ←">استكشف القسم ←</span>
+        </a>
+
+        <a class="tile videos" href="#videos">
+          <div class="symbol">🎬</div>
+          <h3 data-ar="الفيديوهات" data-en="Videos">الفيديوهات</h3>
+          <p data-ar="شاهد وشارك الفيديوهات" data-en="Watch and share videos">شاهد وشارك الفيديوهات</p>
+          <span data-ar="استكشف القسم ←" data-en="Explore Section ←">استكشف القسم ←</span>
+        </a>
+
+      </div>
+    </section>
+
+    <!-- قوائم المحتوى -->
+    <div id="approvedImages" style="display:none;"></div>
+
+    <div id="gamesPage" style="display:none;">
+      <h2>🎮 الألعاب</h2>
+      <div id="gamesList"></div>
+    </div>
+
+    <div id="appsPage" style="display:none;">
+      <h2>📱 التطبيقات</h2>
+      <div id="appsList"></div>
+    </div>
+
+    <div id="photosPage" style="display:none;">
+      <h2>🖼️ الصور</h2>
+      <div id="photosList"></div>
+    </div>
+
+    <div id="videosPage" style="display:none;">
+      <h2>🎬 الفيديوهات</h2>
+      <div id="videosList"></div>
+    </div>
+
+    <!-- البحث -->
+    <section class="section discover">
+
+      <div class="section-head">
+        <div>
+          <small data-ar="ابحث عمّا تريد" data-en="Search what you want">ابحث عمّا تريد</small>
+          <h2 data-ar="استكشف المتجر" data-en="Explore the Store">استكشف المتجر</h2>
+        </div>
+      </div>
+
+      <input
+        id="search"
+        class="search"
+        placeholder="ابحث عن لعبة، تطبيق، صورة أو فيديو..."
+        data-placeholder-ar="ابحث عن لعبة، تطبيق، صورة أو فيديو..."
+        data-placeholder-en="Search for a game, app, photo or video..."
+        oninput="filterCards()">
+
+      <div class="empty" id="empty">
+        <div>✦</div>
+        <h3
+          data-ar="المتجر جاهز لاستقبال المحتوى"
+          data-en="The store is ready for content">
+          المتجر جاهز لاستقبال المحتوى
+        </h3>
+        <p
+          data-ar="أول ما تتم إضافة منشورات معتمدة، ستظهر هنا."
+          data-en="Approved posts will appear here.">
+          أول ما تتم إضافة منشورات معتمدة، ستظهر هنا.
+        </p>
+      </div>
+
+      <div id="results" class="results"></div>
+
+    </section>
+
+    <!-- إضافة محتوى -->
+    <section class="upload" id="upload">
+
+      <div>
+        <small data-ar="شاركنا اكتشافاتك" data-en="Share your discoveries">شاركنا اكتشافاتك</small>
+
+        <h2
+          data-ar="عندك شيء مميز؟<br>شاركه مع الجميع."
+          data-en="Have something special?<br>Share it with everyone.">
+          عندك شيء مميز؟<br>شاركه مع الجميع.
+        </h2>
+
+        <p
+          data-ar="أرسل محتواك ليتم مراجعته قبل ظهوره للزوار."
+          data-en="Submit your content to be reviewed before appearing to visitors.">
+          أرسل محتواك ليتم مراجعته قبل ظهوره للزوار.
+        </p>
+      </div>
+
+      <div class="upload-card">
+        <div class="upload-icon">＋</div>
+        <h3 data-ar="إضافة محتوى جديد" data-en="Add New Content">إضافة محتوى جديد</h3>
+
+        <p
+          data-ar="رفع صور وفيديوهات، أو مشاركة رابط لعبة أو تطبيق."
+          data-en="Upload photos and videos, or share a game or app link.">
+          رفع صور وفيديوهات، أو مشاركة رابط لعبة أو تطبيق.
+        </p>
+
+        <button
+          onclick="document.getElementById('notice').showModal()"
+          data-ar="ابدأ الإضافة"
+          data-en="Start Adding">ابدأ الإضافة</button>
+      </div>
+
+    </section>
+
+    <!-- المفضلة -->
+    <section id="favorites" class="section" style="padding:30px 15px;">
+      <h2 data-ar="مفضلاتي ❤️" data-en="My Favorites ❤️">مفضلاتي ❤️</h2>
+      <div id="favoritesList"></div>
+    </section>
+
+    <!-- الملف الشخصي: نسخة واحدة فقط -->
+    <div id="profilePage" style="display:none;max-width:850px;margin:30px auto;padding:20px;">
+
+      <div style="background:linear-gradient(135deg,#2563eb,#7c3aed);color:white;padding:30px;border-radius:18px;text-align:center;">
+        <div style="font-size:65px;">👤</div>
+        <h2 id="profileName">ملفي الشخصي</h2>
+        <p id="profileEmail"></p>
+      </div>
+
+      <div style="display:flex;gap:15px;flex-wrap:wrap;margin-top:20px;">
+
+        <div style="flex:1;min-width:130px;background:#e8f0ff;padding:20px;border-radius:14px;text-align:center;color:#222;">
+          <h2 id="profilePostsCount">0</h2>
+          <p>محتوياتي</p>
+        </div>
+
+        <div style="flex:1;min-width:130px;background:#e8f0ff;padding:20px;border-radius:14px;text-align:center;color:#222;">
+          <h2>❤️</h2>
+          <p>المفضلة</p>
+        </div>
+
+      </div>
+
+      <h3 style="margin-top:30px;">📦 المحتويات التي نشرتها</h3>
+      <div id="profilePosts"></div>
+
+    </div>
+
+  </main>
+
+  <!-- تذييل الموقع -->
+  <footer>
+    <b>HUSSEIN STORE</b>
+    <span data-ar="منصة مشاركة المحتوى" data-en="Content Sharing Platform">منصة مشاركة المحتوى</span>
+    <small>© 2026 HUSSEIN STORE</small>
+  </footer>
+
+  <!-- نافذة إضافة محتوى -->
+  <dialog id="notice">
+
+    <button type="button" class="close"
+      onclick="document.getElementById('notice').close()">✕</button>
+
     <h3 data-ar="إضافة محتوى جديد" data-en="Add New Content">إضافة محتوى جديد</h3>
-    <p data-ar="رفع صور وفيديوهات، أو مشاركة رابط لعبة أو تطبيق."
-       data-en="Upload photos and videos, or share a game or app link.">
-      رفع صور وفيديوهات، أو مشاركة رابط لعبة أو تطبيق.
-    </p>
-    <button onclick="document.getElementById('notice').showModal()"
-      data-ar="ابدأ الإضافة" data-en="Start Adding">ابدأ الإضافة</button>
-  </div>
-</section>
-</section>
 
-<section id="favorites" class="section" style="padding:30px 15px;">
-  <h2 data-ar="مفضلاتي ❤️" data-en="My Favorites ❤️">مفضلاتي ❤️</h2>
-  <div id="favoritesList"></div>
-</section>
-  <!-- صفحة الملف الشخصي -->
-<div id="profilePage" style="display:none;max-width:850px;margin:30px auto;padding:20px;">
+    <form id="addContentForm">
 
-  <div style="background:linear-gradient(135deg,#2563eb,#7c3aed);color:white;padding:30px;border-radius:18px;text-align:center;">
-    <div style="font-size:65px;">👤</div>
-    <h2 id="profileName">ملفي الشخصي</h2>
-    <p id="profileEmail"></p>
-  </div>
+      <label for="contentType" data-ar="نوع المحتوى" data-en="Content Type">نوع المحتوى</label>
 
-  <div style="margin-top:20px;background:#e8f0ff;color:#222;padding:20px;border-radius:14px;text-align:center;">
-    <h2 id="profilePostsCount">0</h2>
-    <p>محتوياتي</p>
-  </div>
+      <select id="contentType" required>
+        <option value="" data-ar="اختر النوع" data-en="Choose Type">اختر النوع</option>
+        <option value="games" data-ar="لعبة" data-en="Game">لعبة</option>
+        <option value="apps" data-ar="تطبيق" data-en="App">تطبيق</option>
+        <option value="photos" data-ar="صورة" data-en="Photo">صورة</option>
+        <option value="videos" data-ar="فيديو" data-en="Video">فيديو</option>
+      </select>
 
-  <h3 style="margin-top:30px;">📦 المحتويات التي نشرتها</h3>
-  <div id="profilePosts"></div>
+      <label for="contentTitle" data-ar="عنوان المحتوى" data-en="Content Title">عنوان المحتوى</label>
 
-</div>
-</main>
-<footer>
+      <input
+        id="contentTitle"
+        type="text"
+        placeholder="اكتب عنوان المحتوى"
+        data-placeholder-ar="اكتب عنوان المحتوى"
+        data-placeholder-en="Enter content title"
+        required>
 
-<footer>
-  <b>HUSSEIN STORE</b>
-  <span data-ar="منصة مشاركة المحتوى" data-en="Content Sharing Platform">منصة مشاركة المحتوى</span>
-  <small>© 2026 HUSSEIN STORE</small>
-</footer>
+      <label for="contentDescription" data-ar="وصف المحتوى" data-en="Content Description">وصف المحتوى</label>
 
-<dialog id="notice">
-  <button type="button" class="close"
-    onclick="document.getElementById('notice').close()">✕</button>
+      <textarea
+        id="contentDescription"
+        placeholder="اكتب وصفاً مختصراً..."
+        data-placeholder-ar="اكتب وصفاً مختصراً..."
+        data-placeholder-en="Write a short description..."
+        required></textarea>
 
-  <h3 data-ar="إضافة محتوى جديد" data-en="Add New Content">إضافة محتوى جديد</h3>
+      <label
+        for="contentUrl"
+        data-ar="رابط المحتوى (للعبة أو التطبيق)"
+        data-en="Content Link (Game or App)">
+        رابط المحتوى (للعبة أو التطبيق)
+      </label>
 
-  <form id="addContentForm">
+      <input id="contentUrl" type="url" placeholder="https://example.com">
 
-    <label for="contentType" data-ar="نوع المحتوى" data-en="Content Type">نوع المحتوى</label>
-    <select id="contentType" required>
-      <option value="" data-ar="اختر النوع" data-en="Choose Type">اختر النوع</option>
-      <option value="games" data-ar="لعبة" data-en="Game">لعبة</option>
-      <option value="apps" data-ar="تطبيق" data-en="App">تطبيق</option>
-      <option value="photos" data-ar="صورة" data-en="Photo">صورة</option>
-      <option value="videos" data-ar="فيديو" data-en="Video">فيديو</option>
-    </select>
+      <label for="contentFile" data-ar="اختر صورة أو فيديو" data-en="Choose Photo or Video">اختر صورة أو فيديو</label>
 
-    <label for="contentTitle" data-ar="عنوان المحتوى" data-en="Content Title">عنوان المحتوى</label>
-    <input id="contentTitle" type="text"
-      placeholder="اكتب عنوان المحتوى"
-      data-placeholder-ar="اكتب عنوان المحتوى"
-      data-placeholder-en="Enter content title"
-      required>
+      <input id="contentFile" type="file" accept="image/*,video/*">
 
-    <label for="contentDescription" data-ar="وصف المحتوى" data-en="Content Description">وصف المحتوى</label>
-    <textarea id="contentDescription"
-      placeholder="اكتب وصفاً مختصراً..."
-      data-placeholder-ar="اكتب وصفاً مختصراً..."
-      data-placeholder-en="Write a short description..."
-      required></textarea>
+      <button type="submit" data-ar="إرسال المحتوى" data-en="Submit Content">إرسال المحتوى</button>
 
-    <label for="contentUrl"
-      data-ar="رابط المحتوى (للعبة أو التطبيق)"
-      data-en="Content Link (Game or App)">
-      رابط المحتوى (للعبة أو التطبيق)
-    </label>
-    <input id="contentUrl" type="url" placeholder="https://example.com">
+    </form>
+  </dialog>
 
-    <label for="contentFile" data-ar="اختر صورة أو فيديو" data-en="Choose Photo or Video">اختر صورة أو فيديو</label>
-    <input id="contentFile" type="file" accept="image/*,video/*">
+  <!-- نافذة تسجيل الدخول -->
+  <dialog id="loginDialog">
 
-    <button type="submit" data-ar="إرسال المحتوى" data-en="Submit Content">إرسال المحتوى</button>
-  </form>
-</dialog>
+    <h2>HUSSEIN STORE</h2>
+    <h3 data-ar="تسجيل الدخول" data-en="Login">تسجيل الدخول</h3>
 
-<dialog id="loginDialog">
-  <h2>HUSSEIN STORE</h2>
-  <h3 data-ar="تسجيل الدخول" data-en="Login">تسجيل الدخول</h3>
+    <input
+      id="authEmail"
+      type="email"
+      placeholder="البريد الإلكتروني"
+      data-placeholder-ar="البريد الإلكتروني"
+      data-placeholder-en="Email Address">
 
-  <input id="authEmail" type="email"
-    placeholder="البريد الإلكتروني"
-    data-placeholder-ar="البريد الإلكتروني"
-    data-placeholder-en="Email Address">
+    <input
+      id="authPassword"
+      type="password"
+      placeholder="كلمة المرور"
+      data-placeholder-ar="كلمة المرور"
+      data-placeholder-en="Password">
 
-  <input id="authPassword" type="password"
-    placeholder="كلمة المرور"
-    data-placeholder-ar="كلمة المرور"
-    data-placeholder-en="Password">
+    <button id="loginBtn" type="button" data-ar="دخول" data-en="Login">دخول</button>
 
-  <button id="loginBtn" type="button" data-ar="دخول" data-en="Login">دخول</button>
-  <button id="signupBtn" type="button" data-ar="إنشاء حساب جديد" data-en="Create New Account">إنشاء حساب جديد</button>
+    <button id="signupBtn" type="button" data-ar="إنشاء حساب جديد" data-en="Create New Account">إنشاء حساب جديد</button>
 
-  <button onclick="document.getElementById('loginDialog').close()"
-    data-ar="إغلاق" data-en="Close">إغلاق</button>
+    <button
+      onclick="document.getElementById('loginDialog').close()"
+      data-ar="إغلاق"
+      data-en="Close">إغلاق</button>
 
-  <p id="authMessage"></p>
-</dialog>
+    <p id="authMessage"></p>
 
-<script>
-function filterCards() {
-  const q = document.getElementById('search').value.trim();
-  document.getElementById('empty').style.display = q ? 'none' : 'block';
-  document.getElementById('results').innerHTML = q
-    ? '<p class="no-match">لا توجد منشورات حالياً. جرّب لاحقاً بعد إضافة المحتوى.</p>'
-    : '';
-}
+  </dialog>
 
-const languageSwitcher = document.getElementById('languageSwitcher');
+  <!-- الإشعارات -->
+  <div id="notificationArea" style="position:fixed;bottom:20px;left:20px;z-index:9999;">
 
-function setLanguage(language) {
-  const isEnglish = language === 'en';
+    <button id="notificationButton" style="font-size:22px;padding:12px;border-radius:50%;border:0;cursor:pointer;">
+      🔔 <span id="notificationCount">0</span>
+    </button>
 
-  document.documentElement.lang = language;
-  document.documentElement.dir = isEnglish ? 'ltr' : 'rtl';
-
-  document.querySelectorAll('[data-ar]').forEach(element => {
-    element.innerHTML = isEnglish
-      ? element.dataset.en
-      : element.dataset.ar;
-  });
-
-  document.querySelectorAll('[data-placeholder-ar]').forEach(element => {
-    element.placeholder = isEnglish
-      ? element.dataset.placeholderEn
-      : element.dataset.placeholderAr;
-  });
-
-  languageSwitcher.textContent = isEnglish ? 'العربية 🇯🇴' : 'English 🇬🇧';
-
-  localStorage.setItem('husseinStoreLanguage', language);
-}
-
-languageSwitcher.addEventListener('click', () => {
-  const currentLanguage = document.documentElement.lang;
-  setLanguage(currentLanguage === 'ar' ? 'en' : 'ar');
-});
-
-const savedLanguage = localStorage.getItem('husseinStoreLanguage') || 'ar';
-setLanguage(savedLanguage);
-</script>
-<!-- صفحة الملف الشخصي -->
-<div id="profilePage" style="display:none;max-width:850px;margin:30px auto;padding:20px;">
-  <div style="background:linear-gradient(135deg,#2563eb,#7c3aed);color:white;padding:30px;border-radius:18px;text-align:center;">
-    <div style="font-size:65px;">👤</div>
-    <h2 id="profileName">ملفي الشخصي</h2>
-    <p id="profileEmail"></p>
-  </div>
-
-  <div style="display:flex;gap:15px;flex-wrap:wrap;margin-top:20px;">
-    <div style="flex:1;min-width:130px;background:#e8f0ff;padding:20px;border-radius:14px;text-align:center;color:#222;">
-      <h2 id="profilePostsCount">0</h2>
-      <p>محتوياتي</p>
+    <div id="notificationPanel" style="display:none;background:white;color:#222;width:280px;max-height:350px;overflow:auto;padding:15px;border-radius:12px;box-shadow:0 4px 15px #0003;margin-top:8px;">
+      <h3>الإشعارات</h3>
+      <div id="notificationsList">لا توجد إشعارات حالياً</div>
     </div>
 
-    <div style="flex:1;min-width:130px;background:#e8f0ff;padding:20px;border-radius:14px;text-align:center;color:#222;">
-      <h2>❤️</h2>
-      <p>المفضلة</p>
-    </div>
   </div>
 
-  <h3 style="margin-top:30px;">📦 المحتويات التي نشرتها</h3>
-  <div id="profilePosts"></div>
-</div>
-
-<script src="app.js"></script>
-
-<script>
-const themeSwitcher = document.getElementById("themeSwitcher");
-
-function setTheme(isDark) {
-  document.body.classList.toggle("dark-mode", isDark);
-  themeSwitcher.textContent = isDark
-    ? "☀️ الوضع الفاتح"
-    : "🌙 الوضع الداكن";
-
-  localStorage.setItem("husseinStoreTheme", isDark ? "dark" : "light");
-}
-
-setTheme(localStorage.getItem("husseinStoreTheme") === "dark");
-
-themeSwitcher.addEventListener("click", function () {
-  setTheme(!document.body.classList.contains("dark-mode"));
-});
-
-const colorSwitcher = document.getElementById("colorSwitcher");
-
-function setSiteColor(color) {
-  document.body.classList.remove(
-    "theme-blue", "theme-green", "theme-purple", "theme-red"
-  );
-
-  document.body.classList.add("theme-" + color);
-  localStorage.setItem("husseinStoreColor", color);
-}
-
-const savedColor = localStorage.getItem("husseinStoreColor") || "blue";
-colorSwitcher.value = savedColor;
-setSiteColor(savedColor);
-
-colorSwitcher.addEventListener("change", function () {
-  setSiteColor(this.value);
-});
-
-let currentFontSize =
-  Number(localStorage.getItem("husseinFontSize")) || 16;
-
-function updateFontSize() {
-  document.body.style.fontSize = currentFontSize + "px";
-  localStorage.setItem("husseinFontSize", currentFontSize);
-}
-
-document.getElementById("increaseFont").addEventListener("click", function () {
-  if (currentFontSize < 24) {
-    currentFontSize += 2;
-    updateFontSize();
-  }
-});
-
-document.getElementById("decreaseFont").addEventListener("click", function () {
-  if (currentFontSize > 12) {
-    currentFontSize -= 2;
-    updateFontSize();
-  }
-});
-
-document.getElementById("resetFont").addEventListener("click", function () {
-  currentFontSize = 16;
-  updateFontSize();
-});
-
-updateFontSize();
-
-const settingsToggle = document.getElementById("settingsToggle");
-const settingsPanel = document.getElementById("settingsPanel");
-
-settingsToggle.addEventListener("click", function () {
-  settingsPanel.hidden = !settingsPanel.hidden;
-});
-
-</script>
-
-<div id="notificationArea" style="position:fixed;bottom:20px;left:20px;z-index:9999;">
-  <button id="notificationButton" style="font-size:22px;padding:12px;border-radius:50%;border:0;cursor:pointer;">
-    🔔 <span id="notificationCount">0</span>
-  </button>
-  <div id="notificationPanel" style="display:none;background:white;color:#222;width:280px;max-height:350px;overflow:auto;padding:15px;border-radius:12px;box-shadow:0 4px 15px #0003;margin-top:8px;">
-    <h3>الإشعارات</h3>
-    <div id="notificationsList">لا توجد إشعارات حالياً</div>
-  </div>
-</div>
   <!-- لوحة تحكم المدير -->
-<div id="adminPage" style="display:none;max-width:1100px;margin:30px auto;padding:20px;">
+  <div id="adminPage" style="display:none;max-width:1100px;margin:30px auto;padding:20px;">
 
-  <h2 style="text-align:center;">🛠️ لوحة تحكم المدير</h2>
-  <button onclick="location.hash='#home';">
-  🏠 العودة للمتجر
-</button>
+    <h2 style="text-align:center;">🛠️ لوحة تحكم المدير</h2>
 
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px;margin:20px 0;">
+    <button onclick="location.hash='#home';">
+      🏠 العودة للمتجر
+    </button>
 
-    <div class="admin-stat">
-      <h3>📦 المنشورات</h3>
-      <p id="adminTotal">0</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px;margin:20px 0;">
+
+      <div class="admin-stat">
+        <h3>📦 المنشورات</h3>
+        <p id="adminTotal">0</p>
+      </div>
+
+      <div class="admin-stat">
+        <h3>⏳ بانتظار الموافقة</h3>
+        <p id="adminPending">0</p>
+      </div>
+
+      <div class="admin-stat">
+        <h3>✅ المنشورات المقبولة</h3>
+        <p id="adminApproved">0</p>
+      </div>
+
     </div>
 
-    <div class="admin-stat">
-      <h3>⏳ بانتظار الموافقة</h3>
-      <p id="adminPending">0</p>
+    <!-- إدارة المستخدمين -->
+    <h3 style="margin-top:35px;">👥 إدارة المستخدمين</h3>
+
+    <input
+      id="adminUserSearch"
+      type="text"
+      placeholder="ابحث بالبريد الإلكتروني..."
+      style="width:100%;padding:12px;margin:10px 0;border-radius:10px;">
+
+    <div id="adminUsers">
+      جارٍ تحميل المستخدمين...
     </div>
 
-    <div class="admin-stat">
-      <h3>✅ المنشورات المقبولة</h3>
-      <p id="adminApproved">0</p>
+    <!-- إدارة المنشورات -->
+    <h3>📋 إدارة المنشورات</h3>
+
+    <div id="adminSubmissions">
+      جارٍ تحميل المنشورات...
     </div>
 
   </div>
-<!-- إدارة المستخدمين -->
-<h3 style="margin-top:35px;">👥 إدارة المستخدمين</h3>
 
-<input
-  id="adminUserSearch"
-  type="text"
-  placeholder="ابحث بالبريد الإلكتروني..."
-  style="width:100%;padding:12px;margin:10px 0;border-radius:10px;"
->
+  <!-- اللغة -->
+  <script>
+    function filterCards() {
+      const searchInput = document.getElementById('search');
+      const empty = document.getElementById('empty');
+      const results = document.getElementById('results');
 
-<div id="adminUsers">
-  جارٍ تحميل المستخدمين...
-</div>
-  <h3>📋 إدارة المنشورات</h3>
+      const q = searchInput.value.trim();
 
-  <div id="adminSubmissions">
-    جارٍ تحميل المنشورات...
-  </div>
+      empty.style.display = q ? 'none' : 'block';
 
-</div>
+      results.innerHTML = q
+        ? '<p class="no-match">لا توجد منشورات حالياً. جرّب لاحقاً بعد إضافة المحتوى.</p>'
+        : '';
+    }
 
-<style>
-.admin-stat {
-  background:var(--card-bg,#fff);
-  color:var(--card-color,#222);
-  padding:18px;
-  border-radius:14px;
-  text-align:center;
-  box-shadow:0 3px 12px #0002;
-}
+    const languageSwitcher = document.getElementById('languageSwitcher');
 
-.admin-stat p {
-  font-size:25px;
-  font-weight:bold;
-}
-</style>
+    function setLanguage(language) {
+      const isEnglish = language === 'en';
+
+      document.documentElement.lang = language;
+      document.documentElement.dir = isEnglish ? 'ltr' : 'rtl';
+
+      document.querySelectorAll('[data-ar]').forEach(element => {
+        element.innerHTML = isEnglish
+          ? element.dataset.en
+          : element.dataset.ar;
+      });
+
+      document.querySelectorAll('[data-placeholder-ar]').forEach(element => {
+        element.placeholder = isEnglish
+          ? element.dataset.placeholderEn
+          : element.dataset.placeholderAr;
+      });
+
+      languageSwitcher.textContent = isEnglish
+        ? 'العربية 🇯🇴'
+        : 'English 🇬🇧';
+
+      localStorage.setItem('husseinStoreLanguage', language);
+    }
+
+    languageSwitcher.addEventListener('click', () => {
+      const currentLanguage = document.documentElement.lang;
+      setLanguage(currentLanguage === 'ar' ? 'en' : 'ar');
+    });
+
+    const savedLanguage = localStorage.getItem('husseinStoreLanguage') || 'ar';
+    setLanguage(savedLanguage);
+  </script>
+
+  <!-- إعدادات الموقع -->
+  <script>
+    const themeSwitcher = document.getElementById("themeSwitcher");
+
+    function setTheme(isDark) {
+      document.body.classList.toggle("dark-mode", isDark);
+
+      themeSwitcher.textContent = isDark
+        ? "☀️ الوضع الفاتح"
+        : "🌙 الوضع الداكن";
+
+      localStorage.setItem("husseinStoreTheme", isDark ? "dark" : "light");
+    }
+
+    setTheme(localStorage.getItem("husseinStoreTheme") === "dark");
+
+    themeSwitcher.addEventListener("click", function () {
+      setTheme(!document.body.classList.contains("dark-mode"));
+    });
+
+    const colorSwitcher = document.getElementById("colorSwitcher");
+
+    function setSiteColor(color) {
+      document.body.classList.remove(
+        "theme-blue",
+        "theme-green",
+        "theme-purple",
+        "theme-red"
+      );
+
+      document.body.classList.add("theme-" + color);
+      localStorage.setItem("husseinStoreColor", color);
+    }
+
+    const savedColor = localStorage.getItem("husseinStoreColor") || "blue";
+
+    colorSwitcher.value = savedColor;
+    setSiteColor(savedColor);
+
+    colorSwitcher.addEventListener("change", function () {
+      setSiteColor(this.value);
+    });
+
+    let currentFontSize =
+      Number(localStorage.getItem("husseinFontSize")) || 16;
+
+    function updateFontSize() {
+      document.body.style.fontSize = currentFontSize + "px";
+      localStorage.setItem("husseinFontSize", currentFontSize);
+    }
+
+    document.getElementById("increaseFont").addEventListener("click", function () {
+      if (currentFontSize < 24) {
+        currentFontSize += 2;
+        updateFontSize();
+      }
+    });
+
+    document.getElementById("decreaseFont").addEventListener("click", function () {
+      if (currentFontSize > 12) {
+        currentFontSize -= 2;
+        updateFontSize();
+      }
+    });
+
+    document.getElementById("resetFont").addEventListener("click", function () {
+      currentFontSize = 16;
+      updateFontSize();
+    });
+
+    updateFontSize();
+
+    const settingsToggle = document.getElementById("settingsToggle");
+    const settingsPanel = document.getElementById("settingsPanel");
+
+    settingsToggle.addEventListener("click", function () {
+      settingsPanel.hidden = !settingsPanel.hidden;
+    });
+  </script>
+
+  <!-- ملف JavaScript الرئيسي -->
+  <script src="app.js"></script>
 
 </body>
 </html>
-```
