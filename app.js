@@ -1,7 +1,9 @@
-const SUPABASE_URL = "https://dkimvglwmgzmnmsplwbh.supabase.co";
 
-// ضع مفتاح Supabase الحالي هنا بين علامتي التنصيص
+const SUPABASE_URL = "https://dkimvglwmgzmnmsplwbh.supabase.co";
 const SUPABASE_KEY = "sb_publishable_X4ay8FxO-ZlI8-YYPr-qzA_8Urvqcjw";
+
+const ADMIN_USER_ID = "b1880a75-2b76-4086-b5ac-39246dcf20d5";
+const STORAGE_BUCKET = "community-content";
 
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
@@ -10,163 +12,313 @@ const supabaseClient = window.supabase.createClient(
 
 console.log("HUSSEIN STORE connected to Supabase!");
 
-// اختبار الاتصال
 supabaseClient
   .from("submissions")
   .select("id")
   .limit(1)
   .then(({ data, error }) => {
-    if (error) console.error("Database error:", error.message);
-    else console.log("Database connected successfully!", data);
+    if (error) {
+      console.error("Database error:", error.message);
+    } else {
+      console.log("Database connected successfully!", data);
+    }
   });
 
 
+// =================================
+// أدوات عامة
+// =================================
+
+function getElement(id) {
+  return document.getElementById(id);
+}
+
+function showMessage(message) {
+  alert(message);
+}
+
+function getSafeUrl(value) {
+  if (!value) return null;
+
+  try {
+    const url = new URL(value);
+
+    if (url.protocol === "https:" || url.protocol === "http:") {
+      return url.href;
+    }
+  } catch (error) {
+    console.error("Invalid URL:", value);
+  }
+
+  return null;
+}
+
+async function getCurrentUser() {
+  const { data, error } = await supabaseClient.auth.getUser();
+
+  if (error) {
+    console.error("User error:", error.message);
+    return null;
+  }
+
+  return data.user || null;
+}
+
+
+// =================================
 // تسجيل الدخول وإنشاء الحساب
-const loginBtn = document.getElementById("loginBtn");
-const signupBtn = document.getElementById("signupBtn");
-const authMessage = document.getElementById("authMessage");
+// =================================
+
+const loginBtn = getElement("loginBtn");
+const signupBtn = getElement("signupBtn");
+const authMessage = getElement("authMessage");
 
 function showAuthMessage(message) {
-  if (authMessage) authMessage.textContent = message;
+  if (authMessage) {
+    authMessage.textContent = message;
+  }
 }
 
 if (signupBtn) {
   signupBtn.addEventListener("click", async () => {
-    const email = document.getElementById("authEmail").value.trim();
-    const password = document.getElementById("authPassword").value;
+    const email = getElement("authEmail")?.value.trim();
+    const password = getElement("authPassword")?.value;
 
     if (!email || !password) {
-      showAuthMessage("أدخل البريد الإلكتروني وكلمة المرور");
+      showAuthMessage("أدخل البريد الإلكتروني وكلمة المرور.");
       return;
     }
 
+    if (password.length < 6) {
+      showAuthMessage("كلمة المرور يجب أن تكون 6 أحرف على الأقل.");
+      return;
+    }
+
+    signupBtn.disabled = true;
     showAuthMessage("جاري إنشاء الحساب...");
 
-    const { data, error } = await supabaseClient.auth.signUp({
-      email,
-      password
-    });
+    try {
+      const { data, error } = await supabaseClient.auth.signUp({
+        email,
+        password
+      });
 
-    if (error) {
-      showAuthMessage(error.message);
-      return;
+      if (error) {
+        showAuthMessage(error.message);
+        return;
+      }
+
+      showAuthMessage(
+        data.session
+          ? "تم إنشاء الحساب بنجاح!"
+          : "تم إنشاء الحساب! افحص بريدك الإلكتروني لتأكيد الحساب."
+      );
+    } catch (error) {
+      console.error(error);
+      showAuthMessage("حدث خطأ أثناء إنشاء الحساب.");
+    } finally {
+      signupBtn.disabled = false;
     }
-
-    showAuthMessage(
-      data.session
-        ? "تم إنشاء الحساب بنجاح!"
-        : "تم إنشاء الحساب! افحص بريدك الإلكتروني لتأكيد الحساب."
-    );
   });
 }
 
 if (loginBtn) {
   loginBtn.addEventListener("click", async () => {
-    const email = document.getElementById("authEmail").value.trim();
-    const password = document.getElementById("authPassword").value;
+    const email = getElement("authEmail")?.value.trim();
+    const password = getElement("authPassword")?.value;
 
     if (!email || !password) {
-      showAuthMessage("أدخل البريد الإلكتروني وكلمة المرور");
+      showAuthMessage("أدخل البريد الإلكتروني وكلمة المرور.");
       return;
     }
 
+    loginBtn.disabled = true;
     showAuthMessage("جاري تسجيل الدخول...");
 
-    const { error } = await supabaseClient.auth.signInWithPassword({
-      email,
-      password
-    });
+    try {
+      const { error } = await supabaseClient.auth.signInWithPassword({
+        email,
+        password
+      });
 
-    if (error) {
-      showAuthMessage(error.message);
-      return;
+      if (error) {
+        showAuthMessage(error.message);
+        return;
+      }
+
+      showAuthMessage("أهلاً بك! تم تسجيل الدخول بنجاح.");
+
+      const dialog = getElement("loginDialog");
+      if (dialog?.open) dialog.close();
+
+      setupNotifications();
+      setupAdminDashboard();
+
+      if (location.hash === "#profile") {
+        loadUserProfile();
+      }
+    } catch (error) {
+      console.error(error);
+      showAuthMessage("حدث خطأ أثناء تسجيل الدخول.");
+    } finally {
+      loginBtn.disabled = false;
     }
-
-    showAuthMessage("أهلاً بك! تم تسجيل الدخول بنجاح.");
   });
 }
 
 
+// =================================
 // إرسال المحتوى
-const addContentForm = document.getElementById("addContentForm");
+// =================================
+
+const addContentForm = getElement("addContentForm");
 
 if (addContentForm) {
   addContentForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
-    const title = document.getElementById("contentTitle").value.trim();
-    const description = document.getElementById("contentDescription").value.trim();
-    const category = document.getElementById("contentType").value;
-    const contentUrl = document.getElementById("contentUrl").value.trim();
+    const title = getElement("contentTitle")?.value.trim();
+    const description = getElement("contentDescription")?.value.trim();
+    const category = getElement("contentType")?.value;
+    const contentUrl = getElement("contentUrl")?.value.trim();
+
+    const fileInput = getElement("contentFile");
+    const file = fileInput?.files?.[0] || null;
 
     if (!title || !description || !category) {
-      alert("يرجى تعبئة جميع الحقول المطلوبة.");
+      showMessage("يرجى تعبئة جميع الحقول المطلوبة.");
       return;
     }
 
-    const { data: { user }, error: userError } =
-      await supabaseClient.auth.getUser();
-
-    if (userError || !user) {
-      alert("يجب تسجيل الدخول أولاً لإرسال المحتوى.");
+    if (!["games", "apps", "photos", "videos"].includes(category)) {
+      showMessage("نوع المحتوى غير صحيح.");
       return;
     }
 
-    const file = document.getElementById("contentFile").files[0];
-    let filePath = null;
+    if (contentUrl && !getSafeUrl(contentUrl)) {
+      showMessage("يرجى إدخال رابط صحيح يبدأ بـ https أو http.");
+      return;
+    }
 
-    if (file) {
-      if (file.size > 50 * 1024 * 1024) {
-        alert("حجم الملف أكبر من 50 ميجابايت.");
+    if (file && file.size > 50 * 1024 * 1024) {
+      showMessage("حجم الملف أكبر من 50 ميجابايت.");
+      return;
+    }
+
+    if (file && category !== "photos" && category !== "videos") {
+      showMessage("رفع الملفات متاح للصور والفيديوهات فقط.");
+      return;
+    }
+
+    const submitButton = addContentForm.querySelector(
+      'button[type="submit"]'
+    );
+
+    if (submitButton) {
+      submitButton.disabled = true;
+      submitButton.textContent = "جارٍ الإرسال...";
+    }
+
+    let uploadedPath = null;
+
+    try {
+      const user = await getCurrentUser();
+
+      if (!user) {
+        showMessage("يجب تسجيل الدخول أولاً لإرسال المحتوى.");
         return;
       }
 
-      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-      filePath = `${user.id}/${Date.now()}-${safeName}`;
+      if (file) {
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
 
-      const { error: uploadError } = await supabaseClient.storage
-        .from("community-content")
-        .upload(filePath, file, { upsert: false });
+        uploadedPath =
+          `${user.id}/${Date.now()}-${safeName}`;
 
-      if (uploadError) {
-        alert("فشل رفع الملف: " + uploadError.message);
+        const { error: uploadError } = await supabaseClient.storage
+          .from(STORAGE_BUCKET)
+          .upload(uploadedPath, file, {
+            upsert: false
+          });
+
+        if (uploadError) {
+          showMessage("فشل رفع الملف: " + uploadError.message);
+          return;
+        }
+      }
+
+      const { error } = await supabaseClient
+        .from("submissions")
+        .insert({
+          title,
+          description,
+          category,
+          content_url: contentUrl || null,
+          storage_path: uploadedPath,
+          user_id: user.id,
+          status: user.id === ADMIN_USER_ID ? "approved" : "pending"
+        });
+
+      if (error) {
+        console.error("Submission error:", error);
+
+        // محاولة تنظيف الملف إذا فشل حفظ المنشور
+        if (uploadedPath) {
+          await supabaseClient.storage
+            .from(STORAGE_BUCKET)
+            .remove([uploadedPath]);
+        }
+
+        showMessage("حدث خطأ أثناء الإرسال: " + error.message);
         return;
       }
+
+      showMessage(
+        user.id === ADMIN_USER_ID
+          ? "تم نشر المحتوى بنجاح."
+          : "تم إرسال المحتوى بنجاح، وهو الآن بانتظار مراجعة المدير."
+      );
+
+      addContentForm.reset();
+
+      const notice = getElement("notice");
+      if (notice?.open) notice.close();
+
+      showPage();
+    } catch (error) {
+      console.error("Upload error:", error);
+      showMessage("حدث خطأ غير متوقع أثناء إرسال المحتوى.");
+    } finally {
+      if (submitButton) {
+        submitButton.disabled = false;
+        submitButton.textContent = "إرسال المحتوى";
+      }
     }
-
-    const { error } = await supabaseClient
-      .from("submissions")
-      .insert({
-        title,
-        description,
-        category,
-        content_url: contentUrl || null,
-        storage_path: filePath,
-        user_id: user.id,
-        status: user.id === "b1880a75-2b76-4086-b5ac-39246dcf20d5"
-          ? "approved"
-          : "pending"
-      });
-
-    if (error) {
-      alert("حدث خطأ أثناء الإرسال: " + error.message);
-      return;
-    }
-
-    alert("تم نشر المحتوى بنجاح على HUSSEIN STORE.");
-    addContentForm.reset();
-
-    const notice = document.getElementById("notice");
-    if (notice && notice.open) notice.close();
-
-    showPage();
   });
 }
 
 
-// نظام المفضلة ❤️
+// =================================
+// نظام المفضلة
+// =================================
+
 function getFavorites() {
-  return JSON.parse(localStorage.getItem("husseinFavorites") || "[]");
+  try {
+    const saved = JSON.parse(
+      localStorage.getItem("husseinFavorites") || "[]"
+    );
+
+    return Array.isArray(saved) ? saved : [];
+  } catch (error) {
+    return [];
+  }
+}
+
+function saveFavorites(favorites) {
+  localStorage.setItem(
+    "husseinFavorites",
+    JSON.stringify(favorites)
+  );
 }
 
 function toggleFavorite(itemId, button) {
@@ -175,17 +327,20 @@ function toggleFavorite(itemId, button) {
   if (favorites.includes(itemId)) {
     favorites = favorites.filter(id => id !== itemId);
     button.textContent = "🤍";
+    button.title = "إضافة إلى المفضلة";
   } else {
     favorites.push(itemId);
     button.textContent = "❤️";
+    button.title = "إزالة من المفضلة";
   }
 
-  localStorage.setItem("husseinFavorites", JSON.stringify(favorites));
+  saveFavorites(favorites);
 }
 
 function createFavoriteButton(itemId) {
   const button = document.createElement("button");
 
+  button.type = "button";
   button.textContent = getFavorites().includes(itemId) ? "❤️" : "🤍";
   button.title = "إضافة إلى المفضلة";
 
@@ -197,337 +352,639 @@ function createFavoriteButton(itemId) {
 }
 
 
-// تنسيق بطاقات المحتوى
+// =================================
+// تصميم بطاقات المحتوى
+// =================================
+
 function createCard() {
   const card = document.createElement("div");
-  card.style.padding = "15px";
-  card.style.borderRadius = "14px";
-  card.style.background = "var(--card-bg, #ffffff)";
-  card.style.color = "var(--card-color, #222222)";
-  card.style.boxShadow = "0 3px 12px rgba(0,0,0,0.12)";
+
+  card.className = "content-card";
+
+  card.style.cssText = `
+    padding:15px;
+    border-radius:14px;
+    background:var(--card-bg, #ffffff);
+    color:var(--card-color, #222222);
+    box-shadow:0 3px 12px rgba(0,0,0,0.12);
+    overflow:hidden;
+  `;
+
   return card;
 }
 
 function createGrid(container) {
   if (!container) return null;
 
-  container.innerHTML = "";
+  container.replaceChildren();
 
   const grid = document.createElement("div");
-  grid.style.display = "grid";
-  grid.style.gridTemplateColumns = "repeat(auto-fit, minmax(220px, 1fr))";
-  grid.style.gap = "20px";
-    container.appendChild(grid);
+
+  grid.style.cssText = `
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:20px;
+  `;
+
+  container.appendChild(grid);
+
   return grid;
 }
 
+function createTextElement(tag, text) {
+  const element = document.createElement(tag);
+  element.textContent = text || "";
+  return element;
+}
 
-// عرض الألعاب أو التطبيقات
+async function getSignedFileUrl(path) {
+  if (!path) return null;
+
+  const { data, error } = await supabaseClient.storage
+    .from(STORAGE_BUCKET)
+    .createSignedUrl(path, 3600);
+
+  if (error) {
+    console.error("Storage error:", error.message);
+    return null;
+  }
+
+  return data?.signedUrl || null;
+}
+
+
+// =================================
+// عرض الألعاب والتطبيقات
+// =================================
+
 async function loadApprovedLinks(category) {
-  const containerId = category === "games" ? "gamesList" : "appsList";
-  const container = document.getElementById(containerId);
+  const containerId =
+    category === "games" ? "gamesList" : "appsList";
+
+  const container = getElement(containerId);
   const grid = createGrid(container);
 
   if (!grid) return;
 
+  grid.textContent = "جارٍ تحميل المحتوى...";
+
   const { data, error } = await supabaseClient
     .from("submissions")
-    .select("id, title, description, category, content_url")
+    .select("id,title,description,category,content_url,storage_path")
     .eq("status", "approved")
     .eq("category", category)
     .order("created_at", { ascending: false });
 
   if (error) {
-    console.error("خطأ في تحميل المحتوى:", error);
+    console.error("Content loading error:", error);
+    grid.textContent = "تعذر تحميل المحتوى حالياً.";
     return;
   }
 
-  for (const item of data || []) {
+  grid.replaceChildren();
+
+  if (!data?.length) {
+    grid.textContent = "لا يوجد محتوى حالياً.";
+    return;
+  }
+
+  for (const item of data) {
     const card = createCard();
 
-    const title = document.createElement("h3");
-    title.textContent = (category === "games" ? "🎮 " : "📱 ") + item.title;
+    const icon = category === "games" ? "🎮 " : "📱 ";
 
-    const description = document.createElement("p");
-    description.textContent = item.description || "";
+    card.append(
+      createTextElement("h3", icon + item.title),
+      createTextElement("p", item.description)
+    );
 
-    card.append(title, description);
-    card.appendChild(createFavoriteButton(item.content_url || item.title));
+    const favoriteId =
+      item.storage_path || item.content_url || item.title;
 
-    if (item.content_url) {
-      try {
-        const url = new URL(item.content_url);
+    card.appendChild(createFavoriteButton(favoriteId));
 
-        if (url.protocol === "https:" || url.protocol === "http:") {
-          const link = document.createElement("a");
-          link.href = url.href;
-          link.textContent = "فتح المحتوى";
-          link.target = "_blank";
-          link.rel = "noopener noreferrer";
-          card.appendChild(link);
-        }
-      } catch (error) {
-        console.error("رابط غير صالح:", item.content_url);
-      }
+    const url = getSafeUrl(item.content_url);
+
+    if (url) {
+      const link = document.createElement("a");
+
+      link.href = url;
+      link.textContent = "فتح المحتوى";
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+
+      card.appendChild(link);
     }
 
     grid.appendChild(card);
-await addReviewsSection(card, item.id);
+
+    await addReviewsSection(card, item.id);
   }
 }
 
 
+// =================================
 // عرض الصور
+// =================================
+
 async function loadApprovedImages() {
-  const container = document.getElementById("photosList");
+  const container = getElement("photosList");
   const grid = createGrid(container);
 
   if (!grid) return;
 
+  grid.textContent = "جارٍ تحميل الصور...";
+
   const { data, error } = await supabaseClient
     .from("submissions")
-   .select("id, title, description, storage_path")
+    .select("id,title,description,storage_path,content_url")
     .eq("status", "approved")
     .eq("category", "photos")
     .order("created_at", { ascending: false });
 
   if (error) {
-    console.error("خطأ في تحميل الصور:", error);
+    console.error("Photos error:", error);
+    grid.textContent = "تعذر تحميل الصور.";
     return;
   }
 
-  for (const item of data || []) {
-    if (!item.storage_path) continue;
+  grid.replaceChildren();
 
-    const { data: file, error: fileError } = await supabaseClient.storage
-      .from("community-content")
-      .createSignedUrl(item.storage_path, 3600);
+  if (!data?.length) {
+    grid.textContent = "لا توجد صور حالياً.";
+    return;
+  }
 
-    if (fileError) {
-      console.error(fileError);
-      continue;
-    }
+  for (const item of data) {
+    const imageUrl = item.storage_path
+      ? await getSignedFileUrl(item.storage_path)
+      : getSafeUrl(item.content_url);
+
+    if (!imageUrl) continue;
 
     const card = createCard();
 
     const image = document.createElement("img");
-    image.src = file.signedUrl;
-    image.alt = item.title;
-    image.style.width = "100%";
-    image.style.aspectRatio = "4 / 3";
-    image.style.objectFit = "cover";
-    image.style.borderRadius = "10px";
 
-    const title = document.createElement("h3");
-    title.textContent = item.title;
+    image.src = imageUrl;
+    image.alt = item.title || "صورة";
+    image.loading = "lazy";
 
-    const description = document.createElement("p");
-    description.textContent = item.description || "";
+    image.style.cssText = `
+      width:100%;
+      aspect-ratio:4/3;
+      object-fit:cover;
+      border-radius:10px;
+    `;
 
-    card.append(image, title, description);
-    card.appendChild(createFavoriteButton(item.storage_path));
+    card.append(
+      image,
+      createTextElement("h3", item.title),
+      createTextElement("p", item.description)
+    );
+
+    const favoriteId =
+      item.storage_path || item.content_url || item.title;
+
+    card.appendChild(createFavoriteButton(favoriteId));
 
     grid.appendChild(card);
+
     await addReviewsSection(card, item.id);
   }
 }
 
 
+// =================================
 // عرض الفيديوهات
+// =================================
+
 async function loadApprovedVideos() {
-  const container = document.getElementById("videosList");
+  const container = getElement("videosList");
   const grid = createGrid(container);
 
   if (!grid) return;
 
+  grid.textContent = "جارٍ تحميل الفيديوهات...";
+
   const { data, error } = await supabaseClient
     .from("submissions")
-   .select("id, title, description, content_url, storage_path")
+    .select("id,title,description,content_url,storage_path")
     .eq("status", "approved")
     .eq("category", "videos")
     .order("created_at", { ascending: false });
 
   if (error) {
-    console.error("خطأ في تحميل الفيديوهات:", error);
+    console.error("Videos error:", error);
+    grid.textContent = "تعذر تحميل الفيديوهات.";
     return;
   }
 
-  for (const item of data || []) {
+  grid.replaceChildren();
+
+  if (!data?.length) {
+    grid.textContent = "لا توجد فيديوهات حالياً.";
+    return;
+  }
+
+  for (const item of data) {
     const card = createCard();
 
-    const title = document.createElement("h3");
-    title.textContent = item.title;
+    card.append(
+      createTextElement("h3", item.title),
+      createTextElement("p", item.description)
+    );
 
-    const description = document.createElement("p");
-    description.textContent = item.description || "";
-
-    card.append(title, description);
-
-    let videoUrl = item.content_url || null;
-
-    if (item.storage_path) {
-      const { data: file, error: fileError } = await supabaseClient.storage
-        .from("community-content")
-        .createSignedUrl(item.storage_path, 3600);
-
-      if (!fileError) videoUrl = file.signedUrl;
-    }
+    let videoUrl = item.storage_path
+      ? await getSignedFileUrl(item.storage_path)
+      : getSafeUrl(item.content_url);
 
     if (videoUrl) {
       const video = document.createElement("video");
+
       video.src = videoUrl;
       video.controls = true;
-      video.style.width = "100%";
-      video.style.borderRadius = "10px";
+      video.preload = "metadata";
+
+      video.style.cssText = `
+        width:100%;
+        border-radius:10px;
+      `;
+
       card.appendChild(video);
     }
 
-    card.appendChild(
-      createFavoriteButton(item.storage_path || item.content_url || item.title)
-    );
+    const favoriteId =
+      item.storage_path || item.content_url || item.title;
+
+    card.appendChild(createFavoriteButton(favoriteId));
 
     grid.appendChild(card);
+
     await addReviewsSection(card, item.id);
   }
 }
 
 
+// =================================
 // عرض المفضلة
+// =================================
+
 async function loadFavorites() {
-  const container = document.getElementById("favoritesList");
+  const container = getElement("favoritesList");
+
   if (!container) return;
 
-  container.innerHTML = "<p>جاري تحميل المفضلة...</p>";
+  container.textContent = "جارٍ تحميل المفضلة...";
 
   const favorites = getFavorites();
 
-  if (favorites.length === 0) {
-    container.innerHTML = "<p>لم تضف أي محتوى للمفضلة بعد ❤️</p>";
+  if (!favorites.length) {
+    container.textContent = "لم تضف أي محتوى للمفضلة بعد ❤️";
     return;
   }
 
   const { data, error } = await supabaseClient
     .from("submissions")
-    .select("title, description, category, content_url, storage_path")
+    .select("id,title,description,category,content_url,storage_path")
     .eq("status", "approved");
 
   if (error) {
+    console.error("Favorites error:", error);
     container.textContent = "حدث خطأ أثناء تحميل المفضلة.";
-    console.error(error);
     return;
   }
 
-  container.innerHTML = "";
+  container.replaceChildren();
 
   const savedItems = (data || []).filter(item =>
     favorites.includes(item.storage_path) ||
-    favorites.includes(item.content_url || item.title)
+    favorites.includes(item.content_url) ||
+    favorites.includes(item.title)
   );
 
-  if (savedItems.length === 0) {
+  if (!savedItems.length) {
     container.textContent = "لا توجد عناصر محفوظة حالياً.";
     return;
   }
 
+  const grid = createGrid(container);
+
   for (const item of savedItems) {
     const card = createCard();
 
-    const title = document.createElement("h3");
-    title.textContent = item.title;
+    card.append(
+      createTextElement("h3", item.title),
+      createTextElement("p", item.description)
+    );
 
-    const description = document.createElement("p");
-    description.textContent = item.description || "";
-        card.append(title, description);
+    if (item.category === "photos") {
+      const url = item.storage_path
+        ? await getSignedFileUrl(item.storage_path)
+        : getSafeUrl(item.content_url);
+
+      if (url) {
+        const image = document.createElement("img");
+
+        image.src = url;
+        image.alt = item.title;
+        image.loading = "lazy";
+
+        image.style.cssText = `
+          width:100%;
+          max-width:300px;
+          border-radius:10px;
+        `;
+
+        card.appendChild(image);
+      }
+    }
+
+    if (item.category === "videos") {
+      const url = item.storage_path
+        ? await getSignedFileUrl(item.storage_path)
+        : getSafeUrl(item.content_url);
+
+      if (url) {
+        const video = document.createElement("video");
+
+        video.src = url;
+        video.controls = true;
+        video.preload = "metadata";
+        video.style.width = "100%";
+
+        card.appendChild(video);
+      }
+    }
+
+    if (item.category === "games" || item.category === "apps") {
+      const url = getSafeUrl(item.content_url);
+
+      if (url) {
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.textContent = "فتح المحتوى";
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+
+        card.appendChild(link);
+      }
+    }
+
+    const favoriteId =
+      item.storage_path || item.content_url || item.title;
+
+    card.appendChild(createFavoriteButton(favoriteId));
+
+    grid.appendChild(card);
+  }
+}
+
+
+// =================================
+// البحث في المحتوى
+// =================================
+
+let searchRequestNumber = 0;
+
+async function filterCards() {
+  const searchInput = getElement("search");
+  const results = getElement("results");
+  const empty = getElement("empty");
+
+  if (!searchInput || !results || !empty) return;
+
+  const query = searchInput.value.trim();
+  const requestNumber = ++searchRequestNumber;
+
+  results.replaceChildren();
+
+  if (!query) {
+    empty.style.display = "block";
+    return;
+  }
+
+  empty.style.display = "none";
+  results.textContent = "جارٍ البحث...";
+
+  const { data, error } = await supabaseClient
+    .from("submissions")
+    .select("id,title,description,category,content_url,storage_path")
+    .eq("status", "approved")
+    .or(`title.ilike.%${query}%,description.ilike.%${query}%`)
+    .order("created_at", { ascending: false })
+    .limit(30);
+
+  if (requestNumber !== searchRequestNumber) return;
+
+  if (error) {
+    console.error("Search error:", error);
+    results.textContent = "حدث خطأ أثناء البحث.";
+    return;
+  }
+
+  results.replaceChildren();
+
+  if (!data?.length) {
+    results.textContent = "لا توجد نتائج مطابقة لبحثك.";
+    return;
+  }
+
+  for (const item of data) {
+    if (requestNumber !== searchRequestNumber) return;
+
+    const card = createCard();
+
+    card.append(
+      createTextElement("h3", item.title),
+      createTextElement("p", item.description)
+    );
 
     if (item.category === "photos" && item.storage_path) {
-      const { data: file, error: fileError } = await supabaseClient.storage
-        .from("community-content")
-        .createSignedUrl(item.storage_path, 3600);
+      const url = await getSignedFileUrl(item.storage_path);
 
-      if (!fileError) {
+      if (url) {
         const image = document.createElement("img");
-        image.src = file.signedUrl;
+
+        image.src = url;
         image.alt = item.title;
-        image.style.width = "100%";
-        image.style.maxWidth = "300px";
-        image.style.borderRadius = "10px";
+        image.loading = "lazy";
+        image.style.cssText = "width:100%;border-radius:10px;";
+
         card.appendChild(image);
       }
     }
 
     if (item.category === "videos" && item.storage_path) {
-      const { data: file, error: fileError } = await supabaseClient.storage
-        .from("community-content")
-        .createSignedUrl(item.storage_path, 3600);
+      const url = await getSignedFileUrl(item.storage_path);
 
-      if (!fileError) {
+      if (url) {
         const video = document.createElement("video");
-        video.src = file.signedUrl;
+
+        video.src = url;
         video.controls = true;
         video.style.width = "100%";
+
         card.appendChild(video);
       }
     }
 
-    if (item.content_url) {
+    const favoriteId =
+      item.storage_path || item.content_url || item.title;
+
+    card.appendChild(createFavoriteButton(favoriteId));
+
+    const url = getSafeUrl(item.content_url);
+
+    if (url) {
       const link = document.createElement("a");
-      link.href = item.content_url;
+
+      link.href = url;
       link.textContent = "فتح المحتوى";
       link.target = "_blank";
       link.rel = "noopener noreferrer";
+
       card.appendChild(link);
     }
 
-    container.appendChild(card);
+    results.appendChild(card);
   }
 }
 
 
-// التنقل بين صفحات الموقع
+// =================================
+// الملف الشخصي
+// =================================
+
+async function loadUserProfile() {
+  const name = getElement("profileName");
+  const email = getElement("profileEmail");
+  const count = getElement("profilePostsCount");
+  const posts = getElement("profilePosts");
+
+  if (!name || !email || !count || !posts) return;
+
+  const user = await getCurrentUser();
+
+  if (!user) {
+    name.textContent = "ملفي الشخصي";
+    email.textContent = "";
+    count.textContent = "0";
+    posts.textContent = "سجّل الدخول أولاً لعرض ملفك الشخصي.";
+
+    const dialog = getElement("loginDialog");
+
+    if (dialog && !dialog.open) {
+      dialog.showModal();
+    }
+
+    return;
+  }
+
+  name.textContent =
+    user.user_metadata?.full_name ||
+    user.user_metadata?.name ||
+    "مستخدم HUSSEIN STORE";
+
+  email.textContent = user.email || "";
+
+  posts.textContent = "جارٍ تحميل محتوياتك...";
+
+  const { data, error } = await supabaseClient
+    .from("submissions")
+    .select("id,title,description,category,status,created_at")
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("Profile error:", error);
+    posts.textContent = "تعذر تحميل المحتويات.";
+    return;
+  }
+
+  const items = data || [];
+
+  count.textContent = items.length;
+  posts.replaceChildren();
+
+  if (!items.length) {
+    posts.textContent = "لم تنشر أي محتوى حتى الآن.";
+    return;
+  }
+
+  items.forEach(item => {
+    const card = createCard();
+
+    card.style.marginBottom = "12px";
+
+    const statusText = {
+      approved: "✅ منشور",
+      pending: "⏳ بانتظار المراجعة",
+      rejected: "❌ مرفوض"
+    };
+
+    card.append(
+      createTextElement("h3", item.title),
+      createTextElement("p", item.description),
+      createTextElement("small", statusText[item.status] || item.status)
+    );
+
+    posts.appendChild(card);
+  });
+}
+
+
+// =================================
+// التنقل بين الصفحات
+// =================================
+
 function showPage() {
   const page = location.hash.replace("#", "") || "home";
 
-  const categories = document.getElementById("categories");
-  const discover = document.querySelector(".discover");
-  const upload = document.getElementById("upload");
-  const favorites = document.getElementById("favorites");
+  const main = getElement("home");
+  const header = document.querySelector("header");
+  const footer = document.querySelector("footer");
 
-  const pages = {
-  games: document.getElementById("gamesPage"),
-  apps: document.getElementById("appsPage"),
-  photos: document.getElementById("photosPage"),
-  videos: document.getElementById("videosPage"),
-  profile: document.getElementById("profilePage"),
-  admin: document.getElementById("adminPage")
-};
+  const isAdmin = page === "admin";
   const isHome = page === "home";
-  const main = document.getElementById("home");
-const header = document.querySelector("header");
-const footer = document.querySelector("footer");
 
-if (main) main.style.display = page === "admin" ? "none" : "";
-if (header) header.style.display = page === "admin" ? "none" : "";
-if (footer) footer.style.display = page === "admin" ? "none" : "";
-  if (page === "admin") {
-  loadAdminDashboard();
-}
+  if (main) main.style.display = isAdmin ? "none" : "";
+  if (header) header.style.display = isAdmin ? "none" : "";
+  if (footer) footer.style.display = isAdmin ? "none" : "";
 
-  if (categories) categories.style.display = isHome ? "" : "none";
-  if (discover) discover.style.display = isHome ? "" : "none";
+  const pageElements = {
+    games: getElement("gamesPage"),
+    apps: getElement("appsPage"),
+    photos: getElement("photosPage"),
+    videos: getElement("videosPage"),
+    favorites: getElement("favorites"),
+    profile: getElement("profilePage"),
+    admin: getElement("adminPage")
+  };
 
-  if (upload) {
-    upload.style.display = isHome || page === "upload" ? "" : "none";
-  }
-
-  if (favorites) {
-    favorites.style.display = page === "favorites" ? "" : "none";
-  }
-
-  Object.entries(pages).forEach(([name, element]) => {
+  Object.entries(pageElements).forEach(([name, element]) => {
     if (element) {
-      element.style.display = page === name ? "" : "none";
+      element.style.display = page === name ? "block" : "none";
     }
   });
+
+  const categories = getElement("categories");
+  const discover = document.querySelector(".discover");
+  const upload = getElement("upload");
+
+  if (categories) {
+    categories.style.display = isHome ? "" : "none";
+  }
+
+  if (discover) {
+    discover.style.display = isHome ? "" : "none";
+  }
+
+  if (upload) {
+    upload.style.display =
+      isHome || page === "upload" ? "" : "none";
+  }
 
   if (page === "games") loadApprovedLinks("games");
   if (page === "apps") loadApprovedLinks("apps");
@@ -535,68 +992,116 @@ if (footer) footer.style.display = page === "admin" ? "none" : "";
   if (page === "videos") loadApprovedVideos();
   if (page === "favorites") loadFavorites();
   if (page === "profile") loadUserProfile();
+  if (page === "admin") loadAdminDashboard();
+
+  if (page === "upload") {
+    upload?.scrollIntoView({ behavior: "smooth" });
+  }
 }
 
 window.addEventListener("hashchange", showPage);
-showPage();
 
-// نظام الإشعارات 🔔
+
+// =================================
+// رابط الملف الشخصي ولوحة المدير
+// =================================
+
+function setupNavigationLinks() {
+  const nav = document.querySelector("header nav");
+
+  if (!nav) return;
+
+  if (!getElement("profileLink")) {
+    const link = document.createElement("a");
+
+    link.id = "profileLink";
+    link.href = "#profile";
+    link.textContent = "👤 ملفي الشخصي";
+
+    nav.appendChild(link);
+  }
+
+  if (!getElement("adminLink")) {
+    const link = document.createElement("a");
+
+    link.id = "adminLink";
+    link.href = "#admin";
+    link.textContent = "🛠️ لوحة المدير";
+
+    nav.appendChild(link);
+  }
+}
+
+function setupAdminDashboard() {
+  setupNavigationLinks();
+}
+
+
+// =================================
+// الإشعارات
+// =================================
+
+let notificationsConnected = false;
 
 async function loadNotifications() {
-  const { data: notifications, error } = await supabaseClient
+  const count = getElement("notificationCount");
+  const list = getElement("notificationsList");
+
+  if (!count || !list) return;
+
+  const { data, error } = await supabaseClient
     .from("notifications")
-    .select("id, title, message, is_read, created_at")
+    .select("id,title,message,is_read,created_at")
     .order("created_at", { ascending: false });
 
   if (error) {
     console.error("Notifications error:", error.message);
+    list.textContent = "تعذر تحميل الإشعارات.";
     return;
   }
 
-  const count = document.getElementById("notificationCount");
-  const list = document.getElementById("notificationsList");
-
-  if (!count || !list) return;
-
+  const notifications = data || [];
   const unread = notifications.filter(item => !item.is_read);
+
   count.textContent = unread.length;
 
-  if (notifications.length === 0) {
-    list.textContent = "لا توجد إشعارات حالياً";
+  if (!notifications.length) {
+    list.textContent = "لا توجد إشعارات حالياً.";
     return;
   }
 
-  list.innerHTML = "";
+  list.replaceChildren();
 
   notifications.forEach(item => {
     const notification = document.createElement("div");
-    notification.style.padding = "10px";
-    notification.style.borderBottom = "1px solid #ddd";
-    notification.style.cursor = "pointer";
-    notification.style.background = item.is_read ? "#fff" : "#e8f3ff";
 
-    const title = document.createElement("strong");
-    title.textContent = item.title;
+    notification.style.cssText = `
+      padding:10px;
+      border-bottom:1px solid #ddd;
+      cursor:pointer;
+      background:${item.is_read ? "transparent" : "#e8f3ff"};
+      color:#222;
+    `;
 
-    const message = document.createElement("p");
-    message.textContent = item.message;
+    const title = createTextElement("strong", item.title);
+    const message = createTextElement("p", item.message);
 
     notification.append(title, message);
 
     notification.addEventListener("click", async () => {
-      if (!item.is_read) {
-        const { error } = await supabaseClient
-          .from("notifications")
-          .update({ is_read: true })
-          .eq("id", item.id);
+      if (item.is_read) return;
 
-        if (error) {
-          console.error("Mark notification error:", error.message);
-          return;
-        }
+      const { error } = await supabaseClient
+        .from("notifications")
+        .update({ is_read: true })
+        .eq("id", item.id);
 
-        loadNotifications();
+      if (error) {
+        console.error("Mark notification error:", error);
+        return;
       }
+
+      loadNotifications();
     });
 
     list.appendChild(notification);
@@ -604,155 +1109,60 @@ async function loadNotifications() {
 }
 
 function setupNotifications() {
-  const button = document.getElementById("notificationButton");
-  const panel = document.getElementById("notificationPanel");
+  const button = getElement("notificationButton");
+  const panel = getElement("notificationPanel");
 
   if (!button || !panel) return;
 
-  button.addEventListener("click", () => {
-    panel.style.display =
-      panel.style.display === "none" ? "block" : "none";
+  if (!notificationsConnected) {
+    button.addEventListener("click", () => {
+      const isHidden = panel.style.display === "none" ||
+        getComputedStyle(panel).display === "none";
 
-    if (panel.style.display === "block") {
-      loadNotifications();
-    }
-  });
+      panel.style.display = isHidden ? "block" : "none";
+
+      if (isHidden) {
+        loadNotifications();
+      }
+    });
+
+    notificationsConnected = true;
+  }
 
   loadNotifications();
 }
 
-// تشغيل الإشعارات عند وجود مستخدم مسجل الدخول
-supabaseClient.auth.getSession().then(({ data, error }) => {
-  if (error) {
-    console.error("Session error:", error.message);
-    return;
-  }
 
-  if (data.session) {
-    setupNotifications();
-  }
-});
-
-// تشغيلها بعد تسجيل الدخول
-supabaseClient.auth.onAuthStateChange((event, session) => {
-  if (event === "SIGNED_IN" && session) {
-    setupNotifications();
-  }
-});
-
-// نظام الملف الشخصي 👤
-
-async function loadUserProfile() {
-  const { data: { user }, error: authError } =
-    await supabaseClient.auth.getUser();
-
-  if (authError || !user) {
-    alert("سجّل الدخول أولاً لعرض ملفك الشخصي.");
-    return;
-  }
-
-  const profilePage = document.getElementById("profilePage");
-  const name = document.getElementById("profileName");
-  const email = document.getElementById("profileEmail");
-  const count = document.getElementById("profilePostsCount");
-  const posts = document.getElementById("profilePosts");
-
-  name.textContent =
-    user.user_metadata?.full_name || "مستخدم HUSSEIN STORE";
-
-  email.textContent = user.email || "";
-
-  const { data, error } = await supabaseClient
-    .from("submissions")
-    .select("id,title,description,category,status")
-    .eq("user_id", user.id)
-    .order("created_at", { ascending: false });
-    if (error) {
-    console.error("Profile error:", error.message);
-    posts.textContent = "تعذر تحميل المحتويات.";
-    return;
-  }
-
-  count.textContent = data.length;
-  posts.innerHTML = "";
-
-  if (data.length === 0) {
-    posts.textContent = "لم تنشر أي محتوى حتى الآن.";
-  }
-
-  data.forEach(item => {
-    const card = document.createElement("div");
-    card.style.cssText =
-      "padding:15px;margin:12px 0;border:1px solid #ddd;border-radius:12px;";
-
-    const title = document.createElement("h3");
-    title.textContent = item.title;
-
-    const description = document.createElement("p");
-    description.textContent = item.description || "";
-
-    const status = document.createElement("small");
-    status.textContent =
-      item.status === "approved" ? "✅ منشور" : "⏳ بانتظار المراجعة";
-
-    card.append(title, description, status);
-    posts.appendChild(card);
-  });
-}
-
-// إضافة رابط الملف الشخصي
-const profileLink = document.createElement("a");
-profileLink.href = "#profile";
-profileLink.textContent = "👤 ملفي الشخصي";
-profileLink.style.cssText = "padding:10px;display:inline-block;";
-
-const nav = document.querySelector("nav");
-if (nav && !document.querySelector('[href="#profile"]')) {
-  nav.appendChild(profileLink);
-}
-
-// عرض صفحة الملف الشخصي
-const originalShowPage = showPage;
-
-showPage = function () {
-  if (location.hash === "#profile") {
-    document.querySelectorAll(
-      "#gamesPage,#appsPage,#photosPage,#videosPage,#profilePage,#favorites,#approvedImages"
-    ).forEach(page => page.style.display = "none");
-
-    document.getElementById("profilePage").style.display = "block";
-    loadUserProfile();
-    return;
-  }
-
-  originalShowPage();
-  document.getElementById("profilePage").style.display = "none";
-};
-
-window.addEventListener("hashchange", showPage);
-// ===============================
-// نظام التعليقات والتقييمات
-// ===============================
+// =================================
+// التقييمات والتعليقات
+// =================================
 
 async function addReviewsSection(card, submissionId) {
   if (!card || !submissionId) return;
 
   const section = document.createElement("div");
+
   section.className = "reviews-section";
-  section.style.cssText = "margin-top:15px;padding:12px;border-top:1px solid #ddd;";
+  section.style.cssText = `
+    margin-top:15px;
+    padding:12px;
+    border-top:1px solid #ddd;
+  `;
 
-  const heading = document.createElement("h3");
-  heading.textContent = "⭐ التقييمات والتعليقات";
-
-  const summary = document.createElement("p");
-  summary.textContent = "جارٍ تحميل التقييمات...";
-
+  const heading = createTextElement("h3", "⭐ التقييمات والتعليقات");
+  const summary = createTextElement("p", "جارٍ تحميل التقييمات...");
   const reviewsList = document.createElement("div");
 
   const form = document.createElement("div");
-  form.style.cssText = "display:grid;gap:8px;margin-top:12px;";
+
+  form.style.cssText = `
+    display:grid;
+    gap:8px;
+    margin-top:12px;
+  `;
 
   const rating = document.createElement("select");
+
   rating.innerHTML = `
     <option value="5">⭐⭐⭐⭐⭐ - 5</option>
     <option value="4">⭐⭐⭐⭐ - 4</option>
@@ -762,11 +1172,12 @@ async function addReviewsSection(card, submissionId) {
   `;
 
   const comment = document.createElement("textarea");
+
   comment.placeholder = "اكتب تعليقك هنا...";
   comment.maxLength = 1000;
 
-  const submit = document.createElement("button");
-  submit.textContent = "إرسال التقييم";
+  const submit = createTextElement("button", "إرسال التقييم");
+  submit.type = "button";
 
   const message = document.createElement("p");
 
@@ -777,25 +1188,30 @@ async function addReviewsSection(card, submissionId) {
   async function loadReviews() {
     const { data, error } = await supabaseClient
       .from("reviews")
-      .select("rating, comment, display_name, created_at")
+      .select("rating,comment,display_name,created_at")
       .eq("submission_id", submissionId)
       .order("created_at", { ascending: false });
 
     if (error) {
+      console.error("Reviews error:", error);
       summary.textContent = "تعذر تحميل التقييمات.";
-      console.error("Reviews load error:", error);
       return;
     }
 
     const reviews = data || [];
+
     const average = reviews.length
       ? (
-          reviews.reduce((sum, review) => sum + Number(review.rating || 0), 0) /
-          reviews.length
+          reviews.reduce(
+            (sum, review) => sum + Number(review.rating || 0),
+            0
+          ) / reviews.length
         ).toFixed(1)
       : "0";
 
-    summary.textContent = `⭐ ${average} من 5 — ${reviews.length} تقييم`;
+    summary.textContent =
+      `⭐ ${average} من 5 — ${reviews.length} تقييم`;
+
     reviewsList.replaceChildren();
 
     if (!reviews.length) {
@@ -805,18 +1221,25 @@ async function addReviewsSection(card, submissionId) {
 
     reviews.forEach(review => {
       const item = document.createElement("div");
-      item.style.cssText = "padding:10px 0;border-bottom:1px solid #eee;";
 
-      const name = document.createElement("strong");
-      name.textContent = review.display_name || "مستخدم HUSSEIN STORE";
+      item.style.cssText = `
+        padding:10px 0;
+        border-bottom:1px solid #eee;
+      `;
 
-      const stars = document.createElement("strong");
-      stars.textContent = "⭐".repeat(Number(review.rating) || 0);
+      const name = createTextElement(
+        "strong",
+        review.display_name || "مستخدم HUSSEIN STORE"
+      );
 
-      const reviewText = document.createElement("p");
-      reviewText.textContent = review.comment || "";
+      const stars = createTextElement(
+        "strong",
+        "⭐".repeat(Number(review.rating) || 0)
+      );
 
-      item.append(name, document.createElement("br"), stars, reviewText);
+      const text = createTextElement("p", review.comment || "");
+
+      item.append(name, document.createElement("br"), stars, text);
       reviewsList.appendChild(item);
     });
   }
@@ -824,16 +1247,7 @@ async function addReviewsSection(card, submissionId) {
   submit.addEventListener("click", async () => {
     message.textContent = "";
 
-    const { data: sessionData, error: sessionError } =
-      await supabaseClient.auth.getSession();
-
-    if (sessionError) {
-      message.textContent = "تعذر التحقق من تسجيل الدخول.";
-      console.error(sessionError);
-      return;
-    }
-
-    const user = sessionData.session?.user;
+    const user = await getCurrentUser();
 
     if (!user) {
       message.textContent = "سجّل الدخول أولاً لإضافة تقييم.";
@@ -855,61 +1269,70 @@ async function addReviewsSection(card, submissionId) {
     submit.disabled = true;
     submit.textContent = "جارٍ الإرسال...";
 
-    const { error } = await supabaseClient
-      .from("reviews")
-      .upsert(
-        {
-          submission_id: submissionId,
-          user_id: user.id,
-          rating: Number(rating.value),
-          comment: reviewComment,
-          display_name: displayName
-        },
-        {
-          onConflict: "submission_id,user_id"
-        }
-      );
+    try {
+      const { error } = await supabaseClient
+        .from("reviews")
+        .upsert(
+          {
+            submission_id: submissionId,
+            user_id: user.id,
+            rating: Number(rating.value),
+            comment: reviewComment,
+            display_name: displayName
+          },
+          {
+            onConflict: "submission_id,user_id"
+          }
+        );
 
-    submit.disabled = false;
-    submit.textContent = "إرسال التقييم";
+      if (error) {
+        console.error("Review save error:", error);
+        message.textContent = "حدث خطأ أثناء إرسال التقييم.";
+        return;
+      }
 
-    if (error) {
-      message.textContent = "حدث خطأ أثناء إرسال التقييم.";
-      console.error("Review save error:", error);
-      return;
+      message.textContent = "تم حفظ تقييمك بنجاح!";
+      comment.value = "";
+
+      await loadReviews();
+    } catch (error) {
+      console.error(error);
+      message.textContent = "حدث خطأ غير متوقع.";
+    } finally {
+      submit.disabled = false;
+      submit.textContent = "إرسال التقييم";
     }
-
-    message.textContent = "تم حفظ تقييمك بنجاح!";
-    comment.value = "";
-    await loadReviews();
   });
 
   await loadReviews();
 }
-// =================================
-// لوحة تحكم المدير HUSSEIN STORE
-// =================================
 
-const ADMIN_USER_ID = "b1880a75-2b76-4086-b5ac-39246dcf20d5";
+
+// =================================
+// لوحة تحكم المدير
+// =================================
 
 async function loadAdminDashboard() {
-  const adminPage = document.getElementById("adminPage");
-  const submissionsBox = document.getElementById("adminSubmissions");
+  const adminPage = getElement("adminPage");
+  const submissionsBox = getElement("adminSubmissions");
 
   if (!adminPage || !submissionsBox) return;
 
-  const { data: { user }, error: authError } =
-    await supabaseClient.auth.getUser();
+  const user = await getCurrentUser();
 
-  if (authError || !user || user.id !== ADMIN_USER_ID) {
+  if (!user || user.id !== ADMIN_USER_ID) {
     adminPage.style.display = "none";
-    alert("هذه الصفحة مخصصة لمدير الموقع فقط.");
+
+    showMessage("هذه الصفحة مخصصة لمدير الموقع فقط.");
+
+    location.hash = "#home";
     return;
   }
 
   adminPage.style.display = "block";
-  await loadAdminUsers();
   submissionsBox.textContent = "جارٍ تحميل المنشورات...";
+
+  await loadAdminUsers();
 
   const { data, error } = await supabaseClient
     .from("submissions")
@@ -917,18 +1340,31 @@ async function loadAdminDashboard() {
     .order("created_at", { ascending: false });
 
   if (error) {
-    submissionsBox.textContent = "تعذر تحميل المنشورات: " + error.message;
-    console.error(error);
+    console.error("Admin submissions error:", error);
+
+    submissionsBox.textContent =
+      "تعذر تحميل المنشورات: " + error.message;
+
     return;
   }
 
   const items = data || [];
 
-  document.getElementById("adminTotal").textContent = items.length;
-  document.getElementById("adminPending").textContent =
-    items.filter(item => item.status === "pending").length;
-  document.getElementById("adminApproved").textContent =
-    items.filter(item => item.status === "approved").length;
+  const total = getElement("adminTotal");
+  const pending = getElement("adminPending");
+  const approved = getElement("adminApproved");
+
+  if (total) total.textContent = items.length;
+
+  if (pending) {
+    pending.textContent =
+      items.filter(item => item.status === "pending").length;
+  }
+
+  if (approved) {
+    approved.textContent =
+      items.filter(item => item.status === "approved").length;
+  }
 
   submissionsBox.replaceChildren();
 
@@ -938,24 +1374,20 @@ async function loadAdminDashboard() {
   }
 
   items.forEach(item => {
-    const card = document.createElement("div");
-    card.style.cssText =
-      "padding:15px;margin:12px 0;border:1px solid #ddd;border-radius:12px;";
+    const card = createCard();
 
-    const title = document.createElement("h3");
-    title.textContent = item.title;
+    card.style.marginBottom = "12px";
 
-    const description = document.createElement("p");
-    description.textContent = item.description || "";
-
-    const status = document.createElement("p");
-    status.textContent = "الحالة: " + item.status;
-
-    card.append(title, description, status);
+    card.append(
+      createTextElement("h3", item.title),
+      createTextElement("p", item.description),
+      createTextElement("p", "القسم: " + item.category),
+      createTextElement("p", "الحالة: " + item.status)
+    );
 
     if (item.status !== "approved") {
-      const approve = document.createElement("button");
-      approve.textContent = "✅ موافقة";
+      const approve = createTextElement("button", "✅ موافقة");
+      approve.type = "button";
 
       approve.addEventListener("click", async () => {
         approve.disabled = true;
@@ -966,7 +1398,7 @@ async function loadAdminDashboard() {
           .eq("id", item.id);
 
         if (error) {
-          alert("فشلت الموافقة: " + error.message);
+          showMessage("فشلت الموافقة: " + error.message);
           approve.disabled = false;
           return;
         }
@@ -978,8 +1410,8 @@ async function loadAdminDashboard() {
     }
 
     if (item.status !== "rejected") {
-      const reject = document.createElement("button");
-      reject.textContent = "❌ رفض";
+      const reject = createTextElement("button", "❌ رفض");
+      reject.type = "button";
 
       reject.addEventListener("click", async () => {
         if (!confirm("هل تريد رفض هذا المنشور؟")) return;
@@ -992,7 +1424,7 @@ async function loadAdminDashboard() {
           .eq("id", item.id);
 
         if (error) {
-          alert("فشل الرفض: " + error.message);
+          showMessage("فشل الرفض: " + error.message);
           reject.disabled = false;
           return;
         }
@@ -1003,12 +1435,14 @@ async function loadAdminDashboard() {
       card.appendChild(reject);
     }
 
-    const remove = document.createElement("button");
-    remove.textContent = "🗑️ حذف";
+    const remove = createTextElement("button", "🗑️ حذف");
+    remove.type = "button";
     remove.style.marginRight = "8px";
 
     remove.addEventListener("click", async () => {
-      if (!confirm("هل أنت متأكد من حذف المنشور نهائياً؟")) return;
+      if (!confirm("هل أنت متأكد من حذف المنشور نهائياً؟")) {
+        return;
+      }
 
       remove.disabled = true;
 
@@ -1018,7 +1452,7 @@ async function loadAdminDashboard() {
         .eq("id", item.id);
 
       if (error) {
-        alert("فشل الحذف: " + error.message);
+        showMessage("فشل الحذف: " + error.message);
         remove.disabled = false;
         return;
       }
@@ -1032,43 +1466,24 @@ async function loadAdminDashboard() {
 }
 
 
-// زر دخول لوحة المدير
-function setupAdminDashboard() {
-  const adminPage = document.getElementById("adminPage");
-
-  if (!adminPage) return;
-
-  const nav = document.querySelector("nav");
-
-  if (nav && !document.getElementById("adminLink")) {
-    const link = document.createElement("a");
-    link.id = "adminLink";
-    link.href = "#admin";
-    link.textContent = "🛠️ لوحة المدير";
-    link.style.cssText = "padding:10px;display:inline-block;";
-    nav.appendChild(link);
-  }
-
-  if (location.hash === "#admin") {
-    loadAdminDashboard();
-  }
-}
 // =================================
 // إدارة المستخدمين
 // =================================
 
 async function loadAdminUsers() {
-  const box = document.getElementById("adminUsers");
-  const search = document.getElementById("adminUserSearch");
+  const box = getElement("adminUsers");
+  const search = getElement("adminUserSearch");
 
   if (!box) return;
 
-  const { data: { user } } = await supabaseClient.auth.getUser();
+  const user = await getCurrentUser();
 
   if (!user || user.id !== ADMIN_USER_ID) {
     box.textContent = "غير مصرح لك بعرض المستخدمين.";
     return;
   }
+
+  box.textContent = "جارٍ تحميل المستخدمين...";
 
   const { data, error } = await supabaseClient
     .from("profiles")
@@ -1076,16 +1491,22 @@ async function loadAdminUsers() {
     .order("created_at", { ascending: false });
 
   if (error) {
-    box.textContent = "تعذر تحميل المستخدمين: " + error.message;
+    console.error("Admin users error:", error);
+
+    box.textContent =
+      "تعذر تحميل المستخدمين: " + error.message;
+
     return;
   }
 
   function renderUsers(query = "") {
     box.replaceChildren();
 
+    const normalizedQuery = query.toLowerCase().trim();
+
     const users = (data || []).filter(item =>
-      (item.email || "").toLowerCase().includes(query.toLowerCase()) ||
-      (item.display_name || "").toLowerCase().includes(query.toLowerCase())
+      (item.email || "").toLowerCase().includes(normalizedQuery) ||
+      (item.display_name || "").toLowerCase().includes(normalizedQuery)
     );
 
     if (!users.length) {
@@ -1094,40 +1515,76 @@ async function loadAdminUsers() {
     }
 
     users.forEach(item => {
-      const card = document.createElement("div");
-      card.style.cssText =
-        "padding:15px;margin:12px 0;border:1px solid #ddd;border-radius:12px;";
+      const card = createCard();
 
-      const name = document.createElement("h3");
-      name.textContent = item.display_name || "مستخدم HUSSEIN STORE";
+      card.style.marginBottom = "12px";
 
-      const email = document.createElement("p");
-      email.textContent = "📧 " + (item.email || "لا يوجد بريد");
+      const date = item.created_at
+        ? new Date(item.created_at).toLocaleDateString("ar-JO")
+        : "غير متوفر";
 
-      const date = document.createElement("p");
-      date.textContent = "📅 تاريخ التسجيل: " +
-        new Date(item.created_at).toLocaleDateString("ar-JO");
+      card.append(
+        createTextElement(
+          "h3",
+          item.display_name || "مستخدم HUSSEIN STORE"
+        ),
+        createTextElement(
+          "p",
+          "📧 " + (item.email || "لا يوجد بريد")
+        ),
+        createTextElement(
+          "p",
+          "📅 تاريخ التسجيل: " + date
+        )
+      );
 
-      card.append(name, email, date);
       box.appendChild(card);
     });
   }
 
-  renderUsers();
+  renderUsers(search?.value || "");
 
   if (search && !search.dataset.connected) {
-    search.addEventListener("input", () => renderUsers(search.value));
+    search.addEventListener("input", () => {
+      renderUsers(search.value);
+    });
+
     search.dataset.connected = "true";
   }
 }
-supabaseClient.auth.onAuthStateChange((event, session) => {
-  if (session) {
+
+
+// =================================
+// تشغيل الموقع
+// =================================
+
+setupNavigationLinks();
+
+supabaseClient.auth.getSession().then(({ data, error }) => {
+  if (error) {
+    console.error("Session error:", error.message);
+    return;
+  }
+
+  if (data.session) {
+    setupNotifications();
     setupAdminDashboard();
   }
 });
 
-window.addEventListener("hashchange", () => {
-  if (location.hash === "#admin") {
-    loadAdminDashboard();
+supabaseClient.auth.onAuthStateChange((event, session) => {
+  if (event === "SIGNED_IN" && session) {
+    setupNotifications();
+    setupAdminDashboard();
+  }
+
+  if (event === "SIGNED_OUT") {
+    const panel = getElement("notificationPanel");
+
+    if (panel) {
+      panel.style.display = "none";
+    }
   }
 });
+
+showPage();
