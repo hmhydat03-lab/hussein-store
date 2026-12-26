@@ -1,3 +1,6 @@
+// ========================================
+// HUSSEIN STORE - Main JavaScript
+// ========================================
 
 const SUPABASE_URL = "https://dkimvglwmgzmnmsplwbh.supabase.co";
 const SUPABASE_KEY = "sb_publishable_X4ay8FxO-ZlI8-YYPr-qzA_8Urvqcjw";
@@ -12,32 +15,24 @@ const supabaseClient = window.supabase.createClient(
 
 console.log("HUSSEIN STORE connected to Supabase!");
 
-supabaseClient
-  .from("submissions")
-  .select("id")
-  .limit(1)
-  .then(({ data, error }) => {
-    if (error) {
-      console.error("Database error:", error.message);
-    } else {
-      console.log("Database connected successfully!", data);
-    }
-  });
 
-
-// =================================
+// ========================================
 // أدوات عامة
-// =================================
+// ========================================
 
-function getElement(id) {
-  return document.getElementById(id);
-}
+const $ = id => document.getElementById(id);
 
 function showMessage(message) {
   alert(message);
 }
 
-function getSafeUrl(value) {
+function textElement(tag, text) {
+  const element = document.createElement(tag);
+  element.textContent = text || "";
+  return element;
+}
+
+function safeUrl(value) {
   if (!value) return null;
 
   try {
@@ -47,7 +42,7 @@ function getSafeUrl(value) {
       return url.href;
     }
   } catch (error) {
-    console.error("Invalid URL:", value);
+    console.warn("Invalid URL");
   }
 
   return null;
@@ -64,14 +59,65 @@ async function getCurrentUser() {
   return data.user || null;
 }
 
+function createCard() {
+  const card = document.createElement("div");
 
-// =================================
+  card.className = "content-card";
+
+  card.style.cssText = `
+    padding:15px;
+    margin-bottom:15px;
+    border-radius:14px;
+    background:var(--card-bg, #fff);
+    color:var(--card-color, #222);
+    box-shadow:0 3px 12px rgba(0,0,0,.12);
+    overflow:hidden;
+  `;
+
+  return card;
+}
+
+function createGrid(container) {
+  if (!container) return null;
+
+  container.replaceChildren();
+
+  const grid = document.createElement("div");
+
+  grid.style.cssText = `
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:20px;
+  `;
+
+  container.appendChild(grid);
+
+  return grid;
+}
+
+async function getSignedFileUrl(path) {
+  if (!path) return null;
+
+  const { data, error } = await supabaseClient.storage
+    .from(STORAGE_BUCKET)
+    .createSignedUrl(path, 3600);
+
+  if (error) {
+    console.error("Storage error:", error.message);
+    return null;
+  }
+
+  return data?.signedUrl || null;
+}
+
+
+// ========================================
 // تسجيل الدخول وإنشاء الحساب
-// =================================
+// ========================================
 
-const loginBtn = getElement("loginBtn");
-const signupBtn = getElement("signupBtn");
-const authMessage = getElement("authMessage");
+const loginBtn = $("loginBtn");
+const signupBtn = $("signupBtn");
+const authMessage = $("authMessage");
 
 function showAuthMessage(message) {
   if (authMessage) {
@@ -81,8 +127,8 @@ function showAuthMessage(message) {
 
 if (signupBtn) {
   signupBtn.addEventListener("click", async () => {
-    const email = getElement("authEmail")?.value.trim();
-    const password = getElement("authPassword")?.value;
+    const email = $("authEmail")?.value.trim();
+    const password = $("authPassword")?.value;
 
     if (!email || !password) {
       showAuthMessage("أدخل البريد الإلكتروني وكلمة المرور.");
@@ -95,7 +141,7 @@ if (signupBtn) {
     }
 
     signupBtn.disabled = true;
-    showAuthMessage("جاري إنشاء الحساب...");
+    showAuthMessage("جارٍ إنشاء الحساب...");
 
     try {
       const { data, error } = await supabaseClient.auth.signUp({
@@ -113,9 +159,11 @@ if (signupBtn) {
           ? "تم إنشاء الحساب بنجاح!"
           : "تم إنشاء الحساب! افحص بريدك الإلكتروني لتأكيد الحساب."
       );
+
     } catch (error) {
       console.error(error);
       showAuthMessage("حدث خطأ أثناء إنشاء الحساب.");
+
     } finally {
       signupBtn.disabled = false;
     }
@@ -124,8 +172,8 @@ if (signupBtn) {
 
 if (loginBtn) {
   loginBtn.addEventListener("click", async () => {
-    const email = getElement("authEmail")?.value.trim();
-    const password = getElement("authPassword")?.value;
+    const email = $("authEmail")?.value.trim();
+    const password = $("authPassword")?.value;
 
     if (!email || !password) {
       showAuthMessage("أدخل البريد الإلكتروني وكلمة المرور.");
@@ -133,7 +181,7 @@ if (loginBtn) {
     }
 
     loginBtn.disabled = true;
-    showAuthMessage("جاري تسجيل الدخول...");
+    showAuthMessage("جارٍ تسجيل الدخول...");
 
     try {
       const { error } = await supabaseClient.auth.signInWithPassword({
@@ -148,18 +196,22 @@ if (loginBtn) {
 
       showAuthMessage("أهلاً بك! تم تسجيل الدخول بنجاح.");
 
-      const dialog = getElement("loginDialog");
+      const dialog = $("loginDialog");
       if (dialog?.open) dialog.close();
 
+      const user = await getCurrentUser();
+
+      await setupNavigationLinks(user);
       setupNotifications();
-      setupAdminDashboard();
 
       if (location.hash === "#profile") {
         loadUserProfile();
       }
+
     } catch (error) {
       console.error(error);
       showAuthMessage("حدث خطأ أثناء تسجيل الدخول.");
+
     } finally {
       loginBtn.disabled = false;
     }
@@ -167,26 +219,24 @@ if (loginBtn) {
 }
 
 
-// =================================
-// إرسال المحتوى
-// =================================
+// ========================================
+// إضافة المحتوى
+// ========================================
 
-const addContentForm = getElement("addContentForm");
+const addContentForm = $("addContentForm");
 
 if (addContentForm) {
-  addContentForm.addEventListener("submit", async (event) => {
+  addContentForm.addEventListener("submit", async event => {
     event.preventDefault();
 
-    const title = getElement("contentTitle")?.value.trim();
-    const description = getElement("contentDescription")?.value.trim();
-    const category = getElement("contentType")?.value;
-    const contentUrl = getElement("contentUrl")?.value.trim();
-
-    const fileInput = getElement("contentFile");
-    const file = fileInput?.files?.[0] || null;
+    const title = $("contentTitle")?.value.trim();
+    const description = $("contentDescription")?.value.trim();
+    const category = $("contentType")?.value;
+    const contentUrl = $("contentUrl")?.value.trim();
+    const file = $("contentFile")?.files?.[0] || null;
 
     if (!title || !description || !category) {
-      showMessage("يرجى تعبئة جميع الحقول المطلوبة.");
+      showMessage("يرجى تعبئة الحقول المطلوبة.");
       return;
     }
 
@@ -195,7 +245,7 @@ if (addContentForm) {
       return;
     }
 
-    if (contentUrl && !getSafeUrl(contentUrl)) {
+    if (contentUrl && !safeUrl(contentUrl)) {
       showMessage("يرجى إدخال رابط صحيح يبدأ بـ https أو http.");
       return;
     }
@@ -205,8 +255,24 @@ if (addContentForm) {
       return;
     }
 
-    if (file && category !== "photos" && category !== "videos") {
+    if (file && !["photos", "videos"].includes(category)) {
       showMessage("رفع الملفات متاح للصور والفيديوهات فقط.");
+      return;
+    }
+
+    if (
+      (category === "games" || category === "apps") &&
+      !contentUrl
+    ) {
+      showMessage("أدخل رابط اللعبة أو التطبيق.");
+      return;
+    }
+
+    if (
+      (category === "photos" || category === "videos") &&
+      !file && !contentUrl
+    ) {
+      showMessage("اختر ملفاً أو أدخل رابط المحتوى.");
       return;
     }
 
@@ -225,7 +291,7 @@ if (addContentForm) {
       const user = await getCurrentUser();
 
       if (!user) {
-        showMessage("يجب تسجيل الدخول أولاً لإرسال المحتوى.");
+        showMessage("يجب تسجيل الدخول أولاً.");
         return;
       }
 
@@ -262,7 +328,6 @@ if (addContentForm) {
       if (error) {
         console.error("Submission error:", error);
 
-        // محاولة تنظيف الملف إذا فشل حفظ المنشور
         if (uploadedPath) {
           await supabaseClient.storage
             .from(STORAGE_BUCKET)
@@ -276,18 +341,20 @@ if (addContentForm) {
       showMessage(
         user.id === ADMIN_USER_ID
           ? "تم نشر المحتوى بنجاح."
-          : "تم إرسال المحتوى بنجاح، وهو الآن بانتظار مراجعة المدير."
+          : "تم إرسال المحتوى بنجاح، وهو بانتظار مراجعة المدير."
       );
 
       addContentForm.reset();
 
-      const notice = getElement("notice");
+      const notice = $("notice");
       if (notice?.open) notice.close();
 
-      showPage();
+      location.hash = "#home";
+
     } catch (error) {
       console.error("Upload error:", error);
       showMessage("حدث خطأ غير متوقع أثناء إرسال المحتوى.");
+
     } finally {
       if (submitButton) {
         submitButton.disabled = false;
@@ -298,9 +365,9 @@ if (addContentForm) {
 }
 
 
-// =================================
-// نظام المفضلة
-// =================================
+// ========================================
+// المفضلة
+// ========================================
 
 function getFavorites() {
   try {
@@ -309,27 +376,29 @@ function getFavorites() {
     );
 
     return Array.isArray(saved) ? saved : [];
-  } catch (error) {
+
+  } catch {
     return [];
   }
 }
 
-function saveFavorites(favorites) {
+function saveFavorites(items) {
   localStorage.setItem(
     "husseinFavorites",
-    JSON.stringify(favorites)
+    JSON.stringify(items)
   );
 }
 
-function toggleFavorite(itemId, button) {
+function toggleFavorite(id, button) {
   let favorites = getFavorites();
 
-  if (favorites.includes(itemId)) {
-    favorites = favorites.filter(id => id !== itemId);
+  if (favorites.includes(id)) {
+    favorites = favorites.filter(item => item !== id);
     button.textContent = "🤍";
     button.title = "إضافة إلى المفضلة";
+
   } else {
-    favorites.push(itemId);
+    favorites.push(id);
     button.textContent = "❤️";
     button.title = "إزالة من المفضلة";
   }
@@ -337,91 +406,34 @@ function toggleFavorite(itemId, button) {
   saveFavorites(favorites);
 }
 
-function createFavoriteButton(itemId) {
+function createFavoriteButton(id) {
   const button = document.createElement("button");
 
   button.type = "button";
-  button.textContent = getFavorites().includes(itemId) ? "❤️" : "🤍";
+  button.textContent = getFavorites().includes(id) ? "❤️" : "🤍";
   button.title = "إضافة إلى المفضلة";
 
   button.addEventListener("click", () => {
-    toggleFavorite(itemId, button);
+    toggleFavorite(id, button);
   });
 
   return button;
 }
 
-
-// =================================
-// تصميم بطاقات المحتوى
-// =================================
-
-function createCard() {
-  const card = document.createElement("div");
-
-  card.className = "content-card";
-
-  card.style.cssText = `
-    padding:15px;
-    border-radius:14px;
-    background:var(--card-bg, #ffffff);
-    color:var(--card-color, #222222);
-    box-shadow:0 3px 12px rgba(0,0,0,0.12);
-    overflow:hidden;
-  `;
-
-  return card;
-}
-
-function createGrid(container) {
-  if (!container) return null;
-
-  container.replaceChildren();
-
-  const grid = document.createElement("div");
-
-  grid.style.cssText = `
-    display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
-    gap:20px;
-  `;
-
-  container.appendChild(grid);
-
-  return grid;
-}
-
-function createTextElement(tag, text) {
-  const element = document.createElement(tag);
-  element.textContent = text || "";
-  return element;
-}
-
-async function getSignedFileUrl(path) {
-  if (!path) return null;
-
-  const { data, error } = await supabaseClient.storage
-    .from(STORAGE_BUCKET)
-    .createSignedUrl(path, 3600);
-
-  if (error) {
-    console.error("Storage error:", error.message);
-    return null;
-  }
-
-  return data?.signedUrl || null;
+function getFavoriteId(item) {
+  return item.storage_path || item.content_url || item.title;
 }
 
 
-// =================================
+// ========================================
 // عرض الألعاب والتطبيقات
-// =================================
+// ========================================
 
 async function loadApprovedLinks(category) {
-  const containerId =
-    category === "games" ? "gamesList" : "appsList";
+  const container = $(
+    category === "games" ? "gamesList" : "appsList"
+  );
 
-  const container = getElement(containerId);
   const grid = createGrid(container);
 
   if (!grid) return;
@@ -436,7 +448,7 @@ async function loadApprovedLinks(category) {
     .order("created_at", { ascending: false });
 
   if (error) {
-    console.error("Content loading error:", error);
+    console.error(error);
     grid.textContent = "تعذر تحميل المحتوى حالياً.";
     return;
   }
@@ -451,19 +463,17 @@ async function loadApprovedLinks(category) {
   for (const item of data) {
     const card = createCard();
 
-    const icon = category === "games" ? "🎮 " : "📱 ";
-
     card.append(
-      createTextElement("h3", icon + item.title),
-      createTextElement("p", item.description)
+      textElement(
+        "h3",
+        (category === "games" ? "🎮 " : "📱 ") + item.title
+      ),
+      textElement("p", item.description)
     );
 
-    const favoriteId =
-      item.storage_path || item.content_url || item.title;
+    card.appendChild(createFavoriteButton(getFavoriteId(item)));
 
-    card.appendChild(createFavoriteButton(favoriteId));
-
-    const url = getSafeUrl(item.content_url);
+    const url = safeUrl(item.content_url);
 
     if (url) {
       const link = document.createElement("a");
@@ -483,13 +493,12 @@ async function loadApprovedLinks(category) {
 }
 
 
-// =================================
+// ========================================
 // عرض الصور
-// =================================
+// ========================================
 
 async function loadApprovedImages() {
-  const container = getElement("photosList");
-  const grid = createGrid(container);
+  const grid = createGrid($("photosList"));
 
   if (!grid) return;
 
@@ -503,7 +512,7 @@ async function loadApprovedImages() {
     .order("created_at", { ascending: false });
 
   if (error) {
-    console.error("Photos error:", error);
+    console.error(error);
     grid.textContent = "تعذر تحميل الصور.";
     return;
   }
@@ -518,12 +527,11 @@ async function loadApprovedImages() {
   for (const item of data) {
     const imageUrl = item.storage_path
       ? await getSignedFileUrl(item.storage_path)
-      : getSafeUrl(item.content_url);
+      : safeUrl(item.content_url);
 
     if (!imageUrl) continue;
 
     const card = createCard();
-
     const image = document.createElement("img");
 
     image.src = imageUrl;
@@ -539,14 +547,10 @@ async function loadApprovedImages() {
 
     card.append(
       image,
-      createTextElement("h3", item.title),
-      createTextElement("p", item.description)
+      textElement("h3", item.title),
+      textElement("p", item.description),
+      createFavoriteButton(getFavoriteId(item))
     );
-
-    const favoriteId =
-      item.storage_path || item.content_url || item.title;
-
-    card.appendChild(createFavoriteButton(favoriteId));
 
     grid.appendChild(card);
 
@@ -555,13 +559,12 @@ async function loadApprovedImages() {
 }
 
 
-// =================================
+// ========================================
 // عرض الفيديوهات
-// =================================
+// ========================================
 
 async function loadApprovedVideos() {
-  const container = getElement("videosList");
-  const grid = createGrid(container);
+  const grid = createGrid($("videosList"));
 
   if (!grid) return;
 
@@ -575,7 +578,7 @@ async function loadApprovedVideos() {
     .order("created_at", { ascending: false });
 
   if (error) {
-    console.error("Videos error:", error);
+    console.error(error);
     grid.textContent = "تعذر تحميل الفيديوهات.";
     return;
   }
@@ -591,13 +594,13 @@ async function loadApprovedVideos() {
     const card = createCard();
 
     card.append(
-      createTextElement("h3", item.title),
-      createTextElement("p", item.description)
+      textElement("h3", item.title),
+      textElement("p", item.description)
     );
 
-    let videoUrl = item.storage_path
+    const videoUrl = item.storage_path
       ? await getSignedFileUrl(item.storage_path)
-      : getSafeUrl(item.content_url);
+      : safeUrl(item.content_url);
 
     if (videoUrl) {
       const video = document.createElement("video");
@@ -605,19 +608,12 @@ async function loadApprovedVideos() {
       video.src = videoUrl;
       video.controls = true;
       video.preload = "metadata";
-
-      video.style.cssText = `
-        width:100%;
-        border-radius:10px;
-      `;
+      video.style.width = "100%";
 
       card.appendChild(video);
     }
 
-    const favoriteId =
-      item.storage_path || item.content_url || item.title;
-
-    card.appendChild(createFavoriteButton(favoriteId));
+    card.appendChild(createFavoriteButton(getFavoriteId(item)));
 
     grid.appendChild(card);
 
@@ -626,12 +622,12 @@ async function loadApprovedVideos() {
 }
 
 
-// =================================
+// ========================================
 // عرض المفضلة
-// =================================
+// ========================================
 
 async function loadFavorites() {
-  const container = getElement("favoritesList");
+  const container = $("favoritesList");
 
   if (!container) return;
 
@@ -650,113 +646,92 @@ async function loadFavorites() {
     .eq("status", "approved");
 
   if (error) {
-    console.error("Favorites error:", error);
+    console.error(error);
     container.textContent = "حدث خطأ أثناء تحميل المفضلة.";
     return;
   }
 
-  container.replaceChildren();
-
-  const savedItems = (data || []).filter(item =>
-    favorites.includes(item.storage_path) ||
-    favorites.includes(item.content_url) ||
-    favorites.includes(item.title)
+  const items = (data || []).filter(item =>
+    favorites.includes(getFavoriteId(item))
   );
 
-  if (!savedItems.length) {
+  container.replaceChildren();
+
+  if (!items.length) {
     container.textContent = "لا توجد عناصر محفوظة حالياً.";
     return;
   }
 
   const grid = createGrid(container);
 
-  for (const item of savedItems) {
+  for (const item of items) {
     const card = createCard();
 
     card.append(
-      createTextElement("h3", item.title),
-      createTextElement("p", item.description)
+      textElement("h3", item.title),
+      textElement("p", item.description)
     );
 
-    if (item.category === "photos") {
-      const url = item.storage_path
-        ? await getSignedFileUrl(item.storage_path)
-        : getSafeUrl(item.content_url);
+    const fileUrl = item.storage_path
+      ? await getSignedFileUrl(item.storage_path)
+      : safeUrl(item.content_url);
 
-      if (url) {
-        const image = document.createElement("img");
+    if (item.category === "photos" && fileUrl) {
+      const image = document.createElement("img");
 
-        image.src = url;
-        image.alt = item.title;
-        image.loading = "lazy";
+      image.src = fileUrl;
+      image.alt = item.title;
+      image.style.cssText = "width:100%;border-radius:10px;";
 
-        image.style.cssText = `
-          width:100%;
-          max-width:300px;
-          border-radius:10px;
-        `;
-
-        card.appendChild(image);
-      }
+      card.appendChild(image);
     }
 
-    if (item.category === "videos") {
-      const url = item.storage_path
-        ? await getSignedFileUrl(item.storage_path)
-        : getSafeUrl(item.content_url);
+    if (item.category === "videos" && fileUrl) {
+      const video = document.createElement("video");
 
-      if (url) {
-        const video = document.createElement("video");
+      video.src = fileUrl;
+      video.controls = true;
+      video.style.width = "100%";
 
-        video.src = url;
-        video.controls = true;
-        video.preload = "metadata";
-        video.style.width = "100%";
-
-        card.appendChild(video);
-      }
+      card.appendChild(video);
     }
 
-    if (item.category === "games" || item.category === "apps") {
-      const url = getSafeUrl(item.content_url);
+    if (
+      (item.category === "games" || item.category === "apps") &&
+      fileUrl
+    ) {
+      const link = document.createElement("a");
 
-      if (url) {
-        const link = document.createElement("a");
+      link.href = fileUrl;
+      link.textContent = "فتح المحتوى";
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
 
-        link.href = url;
-        link.textContent = "فتح المحتوى";
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-
-        card.appendChild(link);
-      }
+      card.appendChild(link);
     }
 
-    const favoriteId =
-      item.storage_path || item.content_url || item.title;
-
-    card.appendChild(createFavoriteButton(favoriteId));
+    card.appendChild(createFavoriteButton(getFavoriteId(item)));
 
     grid.appendChild(card);
   }
 }
 
 
-// =================================
-// البحث في المحتوى
-// =================================
+// ========================================
+// البحث
+// ========================================
 
 let searchRequestNumber = 0;
 
 async function filterCards() {
-  const searchInput = getElement("search");
-  const results = getElement("results");
-  const empty = getElement("empty");
+  const search = $("search");
+  const results = $("results");
+  const empty = $("empty");
 
-  if (!searchInput || !results || !empty) return;
+  if (!search || !results || !empty) return;
 
-  const query = searchInput.value.trim();
-  const requestNumber = ++searchRequestNumber;
+  const query = search.value.trim();
+  const requestId = ++searchRequestNumber;
 
   results.replaceChildren();
 
@@ -776,10 +751,10 @@ async function filterCards() {
     .order("created_at", { ascending: false })
     .limit(30);
 
-  if (requestNumber !== searchRequestNumber) return;
+  if (requestId !== searchRequestNumber) return;
 
   if (error) {
-    console.error("Search error:", error);
+    console.error(error);
     results.textContent = "حدث خطأ أثناء البحث.";
     return;
   }
@@ -787,60 +762,51 @@ async function filterCards() {
   results.replaceChildren();
 
   if (!data?.length) {
-    results.textContent = "لا توجد نتائج مطابقة لبحثك.";
+    results.textContent = "لا توجد نتائج مطابقة.";
     return;
   }
 
   for (const item of data) {
-    if (requestNumber !== searchRequestNumber) return;
+    if (requestId !== searchRequestNumber) return;
 
     const card = createCard();
 
     card.append(
-      createTextElement("h3", item.title),
-      createTextElement("p", item.description)
+      textElement("h3", item.title),
+      textElement("p", item.description)
     );
 
-    if (item.category === "photos" && item.storage_path) {
-      const url = await getSignedFileUrl(item.storage_path);
+    const fileUrl = item.storage_path
+      ? await getSignedFileUrl(item.storage_path)
+      : safeUrl(item.content_url);
 
-      if (url) {
-        const image = document.createElement("img");
+    if (item.category === "photos" && fileUrl) {
+      const image = document.createElement("img");
 
-        image.src = url;
-        image.alt = item.title;
-        image.loading = "lazy";
-        image.style.cssText = "width:100%;border-radius:10px;";
+      image.src = fileUrl;
+      image.alt = item.title;
+      image.style.width = "100%";
 
-        card.appendChild(image);
-      }
+      card.appendChild(image);
     }
 
-    if (item.category === "videos" && item.storage_path) {
-      const url = await getSignedFileUrl(item.storage_path);
+    if (item.category === "videos" && fileUrl) {
+      const video = document.createElement("video");
 
-      if (url) {
-        const video = document.createElement("video");
+      video.src = fileUrl;
+      video.controls = true;
+      video.style.width = "100%";
 
-        video.src = url;
-        video.controls = true;
-        video.style.width = "100%";
-
-        card.appendChild(video);
-      }
+      card.appendChild(video);
     }
 
-    const favoriteId =
-      item.storage_path || item.content_url || item.title;
-
-    card.appendChild(createFavoriteButton(favoriteId));
-
-    const url = getSafeUrl(item.content_url);
-
-    if (url) {
+    if (
+      (item.category === "games" || item.category === "apps") &&
+      fileUrl
+    ) {
       const link = document.createElement("a");
 
-      link.href = url;
+      link.href = fileUrl;
       link.textContent = "فتح المحتوى";
       link.target = "_blank";
       link.rel = "noopener noreferrer";
@@ -848,20 +814,22 @@ async function filterCards() {
       card.appendChild(link);
     }
 
+    card.appendChild(createFavoriteButton(getFavoriteId(item)));
+
     results.appendChild(card);
   }
 }
 
 
-// =================================
+// ========================================
 // الملف الشخصي
-// =================================
+// ========================================
 
 async function loadUserProfile() {
-  const name = getElement("profileName");
-  const email = getElement("profileEmail");
-  const count = getElement("profilePostsCount");
-  const posts = getElement("profilePosts");
+  const name = $("profileName");
+  const email = $("profileEmail");
+  const count = $("profilePostsCount");
+  const posts = $("profilePosts");
 
   if (!name || !email || !count || !posts) return;
 
@@ -873,7 +841,7 @@ async function loadUserProfile() {
     count.textContent = "0";
     posts.textContent = "سجّل الدخول أولاً لعرض ملفك الشخصي.";
 
-    const dialog = getElement("loginDialog");
+    const dialog = $("loginDialog");
 
     if (dialog && !dialog.open) {
       dialog.showModal();
@@ -888,7 +856,6 @@ async function loadUserProfile() {
     "مستخدم HUSSEIN STORE";
 
   email.textContent = user.email || "";
-
   posts.textContent = "جارٍ تحميل محتوياتك...";
 
   const { data, error } = await supabaseClient
@@ -898,7 +865,7 @@ async function loadUserProfile() {
     .order("created_at", { ascending: false });
 
   if (error) {
-    console.error("Profile error:", error);
+    console.error(error);
     posts.textContent = "تعذر تحميل المحتويات.";
     return;
   }
@@ -916,18 +883,16 @@ async function loadUserProfile() {
   items.forEach(item => {
     const card = createCard();
 
-    card.style.marginBottom = "12px";
-
-    const statusText = {
+    const statuses = {
       approved: "✅ منشور",
       pending: "⏳ بانتظار المراجعة",
       rejected: "❌ مرفوض"
     };
 
     card.append(
-      createTextElement("h3", item.title),
-      createTextElement("p", item.description),
-      createTextElement("small", statusText[item.status] || item.status)
+      textElement("h3", item.title),
+      textElement("p", item.description),
+      textElement("small", statuses[item.status] || item.status)
     );
 
     posts.appendChild(card);
@@ -935,119 +900,67 @@ async function loadUserProfile() {
 }
 
 
-// =================================
-// التنقل بين الصفحات
-// =================================
-
-function showPage() {
-  const page = location.hash.replace("#", "") || "home";
-
-  const main = getElement("home");
-  const header = document.querySelector("header");
-  const footer = document.querySelector("footer");
-
-  const isAdmin = page === "admin";
-  const isHome = page === "home";
-
-  if (main) main.style.display = isAdmin ? "none" : "";
-  if (header) header.style.display = isAdmin ? "none" : "";
-  if (footer) footer.style.display = isAdmin ? "none" : "";
-
-  const pageElements = {
-    games: getElement("gamesPage"),
-    apps: getElement("appsPage"),
-    photos: getElement("photosPage"),
-    videos: getElement("videosPage"),
-    favorites: getElement("favorites"),
-    profile: getElement("profilePage"),
-    admin: getElement("adminPage")
-  };
-
-  Object.entries(pageElements).forEach(([name, element]) => {
-    if (element) {
-      element.style.display = page === name ? "block" : "none";
-    }
-  });
-
-  const categories = getElement("categories");
-  const discover = document.querySelector(".discover");
-  const upload = getElement("upload");
-
-  if (categories) {
-    categories.style.display = isHome ? "" : "none";
-  }
-
-  if (discover) {
-    discover.style.display = isHome ? "" : "none";
-  }
-
-  if (upload) {
-    upload.style.display =
-      isHome || page === "upload" ? "" : "none";
-  }
-
-  if (page === "games") loadApprovedLinks("games");
-  if (page === "apps") loadApprovedLinks("apps");
-  if (page === "photos") loadApprovedImages();
-  if (page === "videos") loadApprovedVideos();
-  if (page === "favorites") loadFavorites();
-  if (page === "profile") loadUserProfile();
-  if (page === "admin") loadAdminDashboard();
-
-  if (page === "upload") {
-    upload?.scrollIntoView({ behavior: "smooth" });
-  }
-}
-
-window.addEventListener("hashchange", showPage);
-
-
-// =================================
+// ========================================
 // رابط الملف الشخصي ولوحة المدير
-// =================================
+// ========================================
 
-function setupNavigationLinks() {
+async function setupNavigationLinks(user = null) {
   const nav = document.querySelector("header nav");
 
   if (!nav) return;
 
-  if (!getElement("profileLink")) {
-    const link = document.createElement("a");
-
-    link.id = "profileLink";
-    link.href = "#profile";
-    link.textContent = "👤 ملفي الشخصي";
-
-    nav.appendChild(link);
+  if (!user) {
+    user = await getCurrentUser();
   }
 
-  if (!getElement("adminLink")) {
-    const link = document.createElement("a");
+  let profileLink = $("profileLink");
+  let adminLink = $("adminLink");
 
-    link.id = "adminLink";
-    link.href = "#admin";
-    link.textContent = "🛠️ لوحة المدير";
+  if (user) {
+    if (!profileLink) {
+      profileLink = document.createElement("a");
+      profileLink.id = "profileLink";
+      profileLink.href = "#profile";
+      profileLink.textContent = "👤 ملفي الشخصي";
+      nav.appendChild(profileLink);
+    }
+  } else if (profileLink) {
+    profileLink.remove();
+  }
 
-    nav.appendChild(link);
+  if (user && user.id === ADMIN_USER_ID) {
+    if (!adminLink) {
+      adminLink = document.createElement("a");
+      adminLink.id = "adminLink";
+      adminLink.href = "#admin";
+      adminLink.textContent = "🛠️ لوحة المدير";
+      nav.appendChild(adminLink);
+    }
+  } else if (adminLink) {
+    adminLink.remove();
   }
 }
 
-function setupAdminDashboard() {
-  setupNavigationLinks();
-}
 
-
-// =================================
+// ========================================
 // الإشعارات
-// =================================
+// ========================================
 
 let notificationsConnected = false;
 
 async function loadNotifications() {
-  const count = getElement("notificationCount");
-  const list = getElement("notificationsList");
+  const count = $("notificationCount");
+  const list = $("notificationsList");
 
   if (!count || !list) return;
+
+  const user = await getCurrentUser();
+
+  if (!user) {
+    count.textContent = "0";
+    list.textContent = "سجّل الدخول لعرض إشعاراتك.";
+    return;
+  }
 
   const { data, error } = await supabaseClient
     .from("notifications")
@@ -1083,10 +996,10 @@ async function loadNotifications() {
       color:#222;
     `;
 
-    const title = createTextElement("strong", item.title);
-    const message = createTextElement("p", item.message);
-
-    notification.append(title, message);
+    notification.append(
+      textElement("strong", item.title),
+      textElement("p", item.message)
+    );
 
     notification.addEventListener("click", async () => {
       if (item.is_read) return;
@@ -1097,7 +1010,7 @@ async function loadNotifications() {
         .eq("id", item.id);
 
       if (error) {
-        console.error("Mark notification error:", error);
+        console.error(error);
         return;
       }
 
@@ -1109,19 +1022,19 @@ async function loadNotifications() {
 }
 
 function setupNotifications() {
-  const button = getElement("notificationButton");
-  const panel = getElement("notificationPanel");
+  const button = $("notificationButton");
+  const panel = $("notificationPanel");
 
   if (!button || !panel) return;
 
   if (!notificationsConnected) {
     button.addEventListener("click", () => {
-      const isHidden = panel.style.display === "none" ||
+      const hidden =
         getComputedStyle(panel).display === "none";
 
-      panel.style.display = isHidden ? "block" : "none";
+      panel.style.display = hidden ? "block" : "none";
 
-      if (isHidden) {
+      if (hidden) {
         loadNotifications();
       }
     });
@@ -1133,9 +1046,9 @@ function setupNotifications() {
 }
 
 
-// =================================
+// ========================================
 // التقييمات والتعليقات
-// =================================
+// ========================================
 
 async function addReviewsSection(card, submissionId) {
   if (!card || !submissionId) return;
@@ -1143,23 +1056,19 @@ async function addReviewsSection(card, submissionId) {
   const section = document.createElement("div");
 
   section.className = "reviews-section";
+
   section.style.cssText = `
     margin-top:15px;
     padding:12px;
     border-top:1px solid #ddd;
   `;
 
-  const heading = createTextElement("h3", "⭐ التقييمات والتعليقات");
-  const summary = createTextElement("p", "جارٍ تحميل التقييمات...");
+  const heading = textElement("h3", "⭐ التقييمات والتعليقات");
+  const summary = textElement("p", "جارٍ تحميل التقييمات...");
   const reviewsList = document.createElement("div");
-
   const form = document.createElement("div");
 
-  form.style.cssText = `
-    display:grid;
-    gap:8px;
-    margin-top:12px;
-  `;
+  form.style.cssText = "display:grid;gap:8px;margin-top:12px;";
 
   const rating = document.createElement("select");
 
@@ -1176,7 +1085,7 @@ async function addReviewsSection(card, submissionId) {
   comment.placeholder = "اكتب تعليقك هنا...";
   comment.maxLength = 1000;
 
-  const submit = createTextElement("button", "إرسال التقييم");
+  const submit = textElement("button", "إرسال التقييم");
   submit.type = "button";
 
   const message = document.createElement("p");
@@ -1203,7 +1112,7 @@ async function addReviewsSection(card, submissionId) {
     const average = reviews.length
       ? (
           reviews.reduce(
-            (sum, review) => sum + Number(review.rating || 0),
+            (sum, item) => sum + Number(item.rating || 0),
             0
           ) / reviews.length
         ).toFixed(1)
@@ -1227,19 +1136,18 @@ async function addReviewsSection(card, submissionId) {
         border-bottom:1px solid #eee;
       `;
 
-      const name = createTextElement(
-        "strong",
-        review.display_name || "مستخدم HUSSEIN STORE"
+      item.append(
+        textElement(
+          "strong",
+          review.display_name || "مستخدم HUSSEIN STORE"
+        ),
+        textElement(
+          "p",
+          "⭐".repeat(Number(review.rating) || 0)
+        ),
+        textElement("p", review.comment || "")
       );
 
-      const stars = createTextElement(
-        "strong",
-        "⭐".repeat(Number(review.rating) || 0)
-      );
-
-      const text = createTextElement("p", review.comment || "");
-
-      item.append(name, document.createElement("br"), stars, text);
       reviewsList.appendChild(item);
     });
   }
@@ -1286,7 +1194,7 @@ async function addReviewsSection(card, submissionId) {
         );
 
       if (error) {
-        console.error("Review save error:", error);
+        console.error(error);
         message.textContent = "حدث خطأ أثناء إرسال التقييم.";
         return;
       }
@@ -1295,9 +1203,11 @@ async function addReviewsSection(card, submissionId) {
       comment.value = "";
 
       await loadReviews();
+
     } catch (error) {
       console.error(error);
       message.textContent = "حدث خطأ غير متوقع.";
+
     } finally {
       submit.disabled = false;
       submit.textContent = "إرسال التقييم";
@@ -1308,21 +1218,22 @@ async function addReviewsSection(card, submissionId) {
 }
 
 
-// =================================
+// ========================================
 // لوحة تحكم المدير
-// =================================
+// ========================================
 
 async function loadAdminDashboard() {
-  const adminPage = getElement("adminPage");
-  const submissionsBox = getElement("adminSubmissions");
+  const adminPage = $("adminPage");
+  const submissionsBox = $("adminSubmissions");
 
   if (!adminPage || !submissionsBox) return;
+
+  // إخفاء اللوحة قبل التحقق من الصلاحية
+  adminPage.style.display = "none";
 
   const user = await getCurrentUser();
 
   if (!user || user.id !== ADMIN_USER_ID) {
-    adminPage.style.display = "none";
-
     showMessage("هذه الصفحة مخصصة لمدير الموقع فقط.");
 
     location.hash = "#home";
@@ -1350,19 +1261,17 @@ async function loadAdminDashboard() {
 
   const items = data || [];
 
-  const total = getElement("adminTotal");
-  const pending = getElement("adminPending");
-  const approved = getElement("adminApproved");
+  if ($("adminTotal")) {
+    $("adminTotal").textContent = items.length;
+  }
 
-  if (total) total.textContent = items.length;
-
-  if (pending) {
-    pending.textContent =
+  if ($("adminPending")) {
+    $("adminPending").textContent =
       items.filter(item => item.status === "pending").length;
   }
 
-  if (approved) {
-    approved.textContent =
+  if ($("adminApproved")) {
+    $("adminApproved").textContent =
       items.filter(item => item.status === "approved").length;
   }
 
@@ -1376,17 +1285,15 @@ async function loadAdminDashboard() {
   items.forEach(item => {
     const card = createCard();
 
-    card.style.marginBottom = "12px";
-
     card.append(
-      createTextElement("h3", item.title),
-      createTextElement("p", item.description),
-      createTextElement("p", "القسم: " + item.category),
-      createTextElement("p", "الحالة: " + item.status)
+      textElement("h3", item.title),
+      textElement("p", item.description),
+      textElement("p", "القسم: " + item.category),
+      textElement("p", "الحالة: " + item.status)
     );
 
     if (item.status !== "approved") {
-      const approve = createTextElement("button", "✅ موافقة");
+      const approve = textElement("button", "✅ موافقة");
       approve.type = "button";
 
       approve.addEventListener("click", async () => {
@@ -1410,7 +1317,7 @@ async function loadAdminDashboard() {
     }
 
     if (item.status !== "rejected") {
-      const reject = createTextElement("button", "❌ رفض");
+      const reject = textElement("button", "❌ رفض");
       reject.type = "button";
 
       reject.addEventListener("click", async () => {
@@ -1435,9 +1342,8 @@ async function loadAdminDashboard() {
       card.appendChild(reject);
     }
 
-    const remove = createTextElement("button", "🗑️ حذف");
+    const remove = textElement("button", "🗑️ حذف");
     remove.type = "button";
-    remove.style.marginRight = "8px";
 
     remove.addEventListener("click", async () => {
       if (!confirm("هل أنت متأكد من حذف المنشور نهائياً؟")) {
@@ -1466,13 +1372,13 @@ async function loadAdminDashboard() {
 }
 
 
-// =================================
+// ========================================
 // إدارة المستخدمين
-// =================================
+// ========================================
 
 async function loadAdminUsers() {
-  const box = getElement("adminUsers");
-  const search = getElement("adminUserSearch");
+  const box = $("adminUsers");
+  const search = $("adminUserSearch");
 
   if (!box) return;
 
@@ -1502,11 +1408,11 @@ async function loadAdminUsers() {
   function renderUsers(query = "") {
     box.replaceChildren();
 
-    const normalizedQuery = query.toLowerCase().trim();
+    const normalized = query.toLowerCase().trim();
 
     const users = (data || []).filter(item =>
-      (item.email || "").toLowerCase().includes(normalizedQuery) ||
-      (item.display_name || "").toLowerCase().includes(normalizedQuery)
+      (item.email || "").toLowerCase().includes(normalized) ||
+      (item.display_name || "").toLowerCase().includes(normalized)
     );
 
     if (!users.length) {
@@ -1517,22 +1423,20 @@ async function loadAdminUsers() {
     users.forEach(item => {
       const card = createCard();
 
-      card.style.marginBottom = "12px";
-
       const date = item.created_at
         ? new Date(item.created_at).toLocaleDateString("ar-JO")
         : "غير متوفر";
 
       card.append(
-        createTextElement(
+        textElement(
           "h3",
           item.display_name || "مستخدم HUSSEIN STORE"
         ),
-        createTextElement(
+        textElement(
           "p",
           "📧 " + (item.email || "لا يوجد بريد")
         ),
-        createTextElement(
+        textElement(
           "p",
           "📅 تاريخ التسجيل: " + date
         )
@@ -1554,37 +1458,150 @@ async function loadAdminUsers() {
 }
 
 
-// =================================
-// تشغيل الموقع
-// =================================
+// ========================================
+// التنقل بين صفحات الموقع
+// ========================================
 
-setupNavigationLinks();
+let currentPage = "";
 
-supabaseClient.auth.getSession().then(({ data, error }) => {
-  if (error) {
-    console.error("Session error:", error.message);
+async function showPage() {
+  const page = location.hash.replace("#", "") || "home";
+
+  if (page === currentPage && page !== "admin") return;
+
+  currentPage = page;
+
+  const main = $("home");
+  const header = document.querySelector("header");
+  const footer = document.querySelector("footer");
+  const adminPage = $("adminPage");
+
+  const isAdmin = page === "admin";
+  const isHome = page === "home";
+
+  // إخفاء جميع الأقسام أولاً
+  const pageElements = {
+    games: $("gamesPage"),
+    apps: $("appsPage"),
+    photos: $("photosPage"),
+    videos: $("videosPage"),
+    favorites: $("favorites"),
+    profile: $("profilePage")
+  };
+
+  Object.values(pageElements).forEach(element => {
+    if (element) element.style.display = "none";
+  });
+
+  if (adminPage) adminPage.style.display = "none";
+
+  const categories = $("categories");
+  const discover = document.querySelector(".discover");
+  const upload = $("upload");
+  const hero = document.querySelector(".hero");
+
+  if (header) header.style.display = isAdmin ? "none" : "";
+  if (footer) footer.style.display = isAdmin ? "none" : "";
+
+  if (main) main.style.display = isAdmin ? "none" : "";
+
+  if (isAdmin) {
+    await loadAdminDashboard();
     return;
   }
 
-  if (data.session) {
-    setupNotifications();
-    setupAdminDashboard();
+  if (categories) categories.style.display = isHome ? "" : "none";
+  if (discover) discover.style.display = isHome ? "" : "none";
+  if (hero) hero.style.display = isHome ? "" : "none";
+
+  if (upload) {
+    upload.style.display =
+      isHome || page === "upload" ? "" : "none";
   }
-});
+
+  if (pageElements[page]) {
+    pageElements[page].style.display = "block";
+  }
+
+  if (page === "games") {
+    loadApprovedLinks("games");
+  }
+
+  if (page === "apps") {
+    loadApprovedLinks("apps");
+  }
+
+  if (page === "photos") {
+    loadApprovedImages();
+  }
+
+  if (page === "videos") {
+    loadApprovedVideos();
+  }
+
+  if (page === "favorites") {
+    loadFavorites();
+  }
+
+  if (page === "profile") {
+    loadUserProfile();
+  }
+
+  if (page === "upload") {
+    upload?.scrollIntoView({ behavior: "smooth" });
+  }
+}
+
+window.addEventListener("hashchange", showPage);
+
+
+// ========================================
+// تشغيل الموقع
+// ========================================
+
+async function initializeStore() {
+  try {
+    const { data, error } = await supabaseClient.auth.getSession();
+
+    if (error) {
+      console.error("Session error:", error.message);
+    }
+
+    const user = data?.session?.user || null;
+
+    await setupNavigationLinks(user);
+
+    if (user) {
+      setupNotifications();
+    }
+
+    await showPage();
+
+  } catch (error) {
+    console.error("Initialization error:", error);
+  }
+}
 
 supabaseClient.auth.onAuthStateChange((event, session) => {
-  if (event === "SIGNED_IN" && session) {
-    setupNotifications();
-    setupAdminDashboard();
+  if (event === "SIGNED_IN") {
+    setTimeout(async () => {
+      await setupNavigationLinks(session?.user || null);
+      setupNotifications();
+    }, 0);
   }
 
   if (event === "SIGNED_OUT") {
-    const panel = getElement("notificationPanel");
+    setTimeout(async () => {
+      await setupNavigationLinks(null);
 
-    if (panel) {
-      panel.style.display = "none";
-    }
+      const panel = $("notificationPanel");
+      if (panel) panel.style.display = "none";
+
+      if (location.hash === "#admin" || location.hash === "#profile") {
+        location.hash = "#home";
+      }
+    }, 0);
   }
 });
 
-showPage();
+initializeStore();
