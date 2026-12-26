@@ -681,5 +681,54 @@ window.addEventListener("scroll", function() {
   btn.style.display = window.scrollY > 300 ? "block" : "none";
 });
 </script>
+  <div id="welcomeScreen">
+  <img src="logo.png" alt="HUSSEIN STORE">
+  <h1>أهلاً بك في HUSSEIN STORE</h1>
+  <p>استكشف المحتوى وشارك إبداعك معنا</p>
+  <span>EXPLORE • SHARE • ENJOY</span>
+</div>
+
+<style>
+#welcomeScreen {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: #101827;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  font-family: Cairo, sans-serif;
+  animation: welcomeFade 3s forwards;
+}
+
+#welcomeScreen img {
+  width: 180px;
+  height: 180px;
+  object-fit: contain;
+  border-radius: 20px;
+}
+
+#welcomeScreen h1 {
+  margin: 20px 10px 8px;
+}
+
+#welcomeScreen p {
+  color: #cbd5e1;
+}
+
+#welcomeScreen span {
+  color: #60a5fa;
+  letter-spacing: 3px;
+  font-size: 12px;
+}
+
+@keyframes welcomeFade {
+  0%, 75% { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; }
+}
+</style>
 </body>
 </html>
