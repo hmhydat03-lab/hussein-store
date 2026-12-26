@@ -1229,7 +1229,11 @@ async function loadAdminDashboard() {
   if (!adminPage || !submissionsBox) return;
 
   // إخفاء اللوحة قبل التحقق من الصلاحية
-  adminPage.style.display = "none";
+  adminPage.style.display = "block";
+adminPage.style.visibility = "visible";
+adminPage.style.minHeight = "100vh";
+adminPage.style.background = "#f5f7fb";
+adminPage.style.color = "#202534";
 
   const user = await getCurrentUser();
 
