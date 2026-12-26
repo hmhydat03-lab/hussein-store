@@ -709,6 +709,7 @@ window.addEventListener("scroll", function() {
   height: 180px;
   object-fit: contain;
   border-radius: 20px;
+  animation: logoMove 1.5s ease-in-out infinite alternate;
 }
 
 #welcomeScreen h1 {
@@ -723,6 +724,15 @@ window.addEventListener("scroll", function() {
   color: #60a5fa;
   letter-spacing: 3px;
   font-size: 12px;
+}
+
+@keyframes logoMove {
+  from {
+    transform: translateY(0) scale(1);
+  }
+  to {
+    transform: translateY(-12px) scale(1.06);
+  }
 }
 
 @keyframes welcomeFade {
