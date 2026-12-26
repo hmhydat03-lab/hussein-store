@@ -1479,7 +1479,18 @@ async function showPage() {
   const isAdmin = page === "admin";
   const isHome = page === "home";
 
-  // إخفاء جميع الأقسام أولاً
+  // التحقق من المدير قبل إخفاء المتجر
+  if (isAdmin) {
+    const user = await getCurrentUser();
+
+    if (!user || user.id !== ADMIN_USER_ID) {
+      showMessage("هذه الصفحة مخصصة لمدير الموقع فقط.");
+      currentPage = "";
+      location.hash = "#home";
+      return;
+    }
+  }
+
   const pageElements = {
     games: $("gamesPage"),
     apps: $("appsPage"),
@@ -1502,7 +1513,6 @@ async function showPage() {
 
   if (header) header.style.display = isAdmin ? "none" : "";
   if (footer) footer.style.display = isAdmin ? "none" : "";
-
   if (main) main.style.display = isAdmin ? "none" : "";
 
   if (isAdmin) {
@@ -1523,35 +1533,17 @@ async function showPage() {
     pageElements[page].style.display = "block";
   }
 
-  if (page === "games") {
-    loadApprovedLinks("games");
-  }
-
-  if (page === "apps") {
-    loadApprovedLinks("apps");
-  }
-
-  if (page === "photos") {
-    loadApprovedImages();
-  }
-
-  if (page === "videos") {
-    loadApprovedVideos();
-  }
-
-  if (page === "favorites") {
-    loadFavorites();
-  }
-
-  if (page === "profile") {
-    loadUserProfile();
-  }
+  if (page === "games") loadApprovedLinks("games");
+  if (page === "apps") loadApprovedLinks("apps");
+  if (page === "photos") loadApprovedImages();
+  if (page === "videos") loadApprovedVideos();
+  if (page === "favorites") loadFavorites();
+  if (page === "profile") loadUserProfile();
 
   if (page === "upload") {
     upload?.scrollIntoView({ behavior: "smooth" });
   }
 }
-
 window.addEventListener("hashchange", showPage);
 
 
