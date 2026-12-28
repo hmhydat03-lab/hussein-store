@@ -428,7 +428,34 @@ function getFavoriteId(item) {
 // ========================================
 // عرض الألعاب والتطبيقات
 // ========================================
+// ========================================
+// إحصائيات الموقع
+// ========================================
 
+async function loadSiteStats() {
+  const { data, error } = await supabaseClient
+    .from("submissions")
+    .select("category")
+    .eq("status", "approved");
+
+  if (error) {
+    console.error("Stats error:", error);
+    return;
+  }
+
+  const posts = data || [];
+
+  const games = posts.filter(item => item.category === "games").length;
+  const apps = posts.filter(item => item.category === "apps").length;
+  const media = posts.filter(item =>
+    item.category === "photos" || item.category === "videos"
+  ).length;
+
+  $("totalPosts").textContent = posts.length;
+  $("totalGames").textContent = games;
+  $("totalApps").textContent = apps;
+  $("totalMedia").textContent = media;
+}
 async function loadApprovedLinks(category) {
   const container = $(
     category === "games" ? "gamesList" : "appsList"
