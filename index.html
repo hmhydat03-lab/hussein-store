@@ -423,7 +423,15 @@
 <section id="profilePage" class="profile-page">
 
   <div class="profile-header">
-    <div class="profile-avatar">👤</div>
+   <div class="profile-avatar">
+  <img id="profileAvatarImage" src="" alt="الصورة الشخصية" style="display:none;">
+  <span id="profileAvatarIcon">👤</span>
+</div>
+
+<label for="avatarUpload" class="avatar-upload-btn">
+  📷 تغيير الصورة الشخصية
+</label>
+<input type="file" id="avatarUpload" accept="image/*" hidden>
     <h2 id="profileName">ملفي الشخصي</h2>
     <p id="profileEmail"></p>
     <span class="profile-badge">عضو في HUSSEIN STORE</span>
