@@ -1538,12 +1538,13 @@ async function showPage() {
   }
 
   if (page === "games") loadApprovedLinks("games");
-  if (page === "apps") loadApprovedLinks("apps");
-  if (page === "photos") loadApprovedImages();
-  if (page === "videos") loadApprovedVideos();
-  if (page === "favorites") loadFavorites();
-  if (page === "profile") loadUserProfile();
+if (page === "apps") loadApprovedLinks("apps");
+if (page === "photos") loadApprovedImages();
+if (page === "videos") loadApprovedVideos();
+if (page === "favorites") loadFavorites();
+if (page === "profile") loadUserProfile();
 
+if (page === "home") loadSiteStats();
   if (page === "upload") {
     upload?.scrollIntoView({ behavior: "smooth" });
   }
