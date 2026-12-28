@@ -1130,3 +1130,45 @@ body.dark-mode select {
 .avatar-upload-btn:hover {
   background: #ffffff40;
 }
+/* تعديل الاسم الشخصي */
+.profile-edit-name {
+  max-width: 350px;
+  margin: 18px auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.profile-edit-name input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ffffff60;
+  border-radius: 10px;
+  background: #ffffff18;
+  color: white;
+  text-align: center;
+  outline: none;
+}
+
+.profile-edit-name input::placeholder {
+  color: #ffffffbd;
+}
+
+.profile-edit-name button {
+  padding: 12px;
+  background: white;
+  color: #2563eb;
+  border: none;
+  border-radius: 10px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.profile-edit-name button:hover {
+  opacity: .85;
+}
+
+#profileNameMessage {
+  font-size: 13px;
+  margin: 0;
+}
