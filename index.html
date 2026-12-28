@@ -176,7 +176,72 @@
       دخول
     </button>
   </header>
+<section id="siteStats" class="site-stats">
+  <div class="stat-card">
+    <span>📦</span>
+    <h3 id="totalPosts">0</h3>
+    <p>إجمالي المنشورات</p>
+  </div>
 
+  <div class="stat-card">
+    <span>🎮</span>
+    <h3 id="totalGames">0</h3>
+    <p>الألعاب</p>
+  </div>
+
+  <div class="stat-card">
+    <span>📱</span>
+    <h3 id="totalApps">0</h3>
+    <p>التطبيقات</p>
+  </div>
+
+  <div class="stat-card">
+    <span>🖼️</span>
+    <h3 id="totalMedia">0</h3>
+    <p>الصور والفيديوهات</p>
+  </div>
+</section>
+
+<style>
+.site-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+  max-width: 1100px;
+  margin: 25px auto;
+  padding: 0 15px;
+}
+
+.stat-card {
+  background: white;
+  padding: 22px 10px;
+  text-align: center;
+  border-radius: 15px;
+  box-shadow: 0 3px 15px #00000012;
+  border: 1px solid #e5e7eb;
+}
+
+.stat-card span {
+  font-size: 30px;
+}
+
+.stat-card h3 {
+  font-size: 27px;
+  color: #2563eb;
+  margin: 8px 0;
+}
+
+.stat-card p {
+  margin: 0;
+  color: #64748b;
+}
+
+@media (max-width: 600px) {
+  .site-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+</style>
   <!-- المتجر الرئيسي -->
   <main id="home">
 
