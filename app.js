@@ -883,6 +883,40 @@ async function loadUserProfile() {
     "مستخدم HUSSEIN STORE";
 
   email.textContent = user.email || "";
+  // تعديل الاسم الشخصي
+const editNameInput = $("editProfileName");
+const saveNameButton = $("saveProfileName");
+const nameMessage = $("profileNameMessage");
+
+if (editNameInput && saveNameButton) {
+  editNameInput.value = name.textContent;
+
+  saveNameButton.onclick = async function () {
+    const newName = editNameInput.value.trim();
+
+    if (!newName) {
+      nameMessage.textContent = "اكتب الاسم أولاً.";
+      return;
+    }
+
+    saveNameButton.disabled = true;
+    nameMessage.textContent = "جارٍ حفظ الاسم...";
+
+    const { error } = await supabaseClient.auth.updateUser({
+      data: { full_name: newName }
+    });
+
+    saveNameButton.disabled = false;
+
+    if (error) {
+      nameMessage.textContent = "تعذر حفظ الاسم.";
+      return;
+    }
+
+    name.textContent = newName;
+    nameMessage.textContent = "تم تحديث الاسم بنجاح!";
+  };
+}
   // تحميل الصورة الشخصية
 const avatarImage = $("profileAvatarImage");
 const avatarIcon = $("profileAvatarIcon");
