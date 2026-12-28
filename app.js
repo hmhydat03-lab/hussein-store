@@ -883,6 +883,79 @@ async function loadUserProfile() {
     "مستخدم HUSSEIN STORE";
 
   email.textContent = user.email || "";
+  // تحميل الصورة الشخصية
+const avatarImage = $("profileAvatarImage");
+const avatarIcon = $("profileAvatarIcon");
+const avatarUpload = $("avatarUpload");
+
+if (avatarImage && avatarIcon) {
+  const savedAvatar = user.user_metadata?.avatar_url;
+
+  if (savedAvatar) {
+    avatarImage.src = savedAvatar;
+    avatarImage.style.display = "block";
+    avatarIcon.style.display = "none";
+  } else {
+    avatarImage.style.display = "none";
+    avatarIcon.style.display = "block";
+  }
+}
+
+// رفع صورة شخصية جديدة
+if (avatarUpload) {
+  avatarUpload.onchange = async function () {
+    const file = avatarUpload.files[0];
+
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      alert("اختار صورة فقط.");
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      alert("حجم الصورة يجب أن يكون أقل من 5 ميجابايت.");
+      return;
+    }
+
+    const extension = file.name.split(".").pop().toLowerCase();
+    const filePath = `${user.id}/${Date.now()}.${extension}`;
+
+    const { error: uploadError } = await supabaseClient
+      .storage
+      .from("avatars")
+      .upload(filePath, file, {
+        contentType: file.type
+      });
+
+    if (uploadError) {
+      alert("تعذر رفع الصورة: " + uploadError.message);
+      return;
+    }
+
+    const { data: publicData } = supabaseClient
+      .storage
+      .from("avatars")
+      .getPublicUrl(filePath);
+
+    const avatarUrl = publicData.publicUrl;
+
+    const { error: updateError } = await supabaseClient.auth.updateUser({
+      data: { avatar_url: avatarUrl }
+    });
+
+    if (updateError) {
+      alert("تعذر حفظ الصورة في الحساب: " + updateError.message);
+      return;
+    }
+
+    avatarImage.src = avatarUrl;
+    avatarImage.style.display = "block";
+    avatarIcon.style.display = "none";
+
+    alert("تم تحديث صورتك الشخصية بنجاح!");
+  };
+}
   posts.textContent = "جارٍ تحميل محتوياتك...";
 
   const { data, error } = await supabaseClient
