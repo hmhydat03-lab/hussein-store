@@ -917,6 +917,16 @@ if (editNameInput && saveNameButton) {
     nameMessage.textContent = "تم تحديث الاسم بنجاح!";
   };
 }
+  // عدد المفضلة
+const favoritesCount = $("profileFavoritesCount");
+
+if (favoritesCount) {
+  const favorites = JSON.parse(
+    localStorage.getItem("husseinFavorites") || "[]"
+  );
+
+  favoritesCount.textContent = favorites.length;
+}
   // تحميل الصورة الشخصية
 const avatarImage = $("profileAvatarImage");
 const avatarIcon = $("profileAvatarIcon");
