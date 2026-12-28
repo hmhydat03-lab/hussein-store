@@ -1002,3 +1002,95 @@ body.dark-mode select {
   object-fit: contain;
   border-radius: 10px;
 }
+/* تصميم الملف الشخصي */
+.profile-page {
+  max-width: 900px;
+  margin: 30px auto;
+  padding: 20px;
+}
+
+.profile-header {
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
+  color: white;
+  padding: 35px 20px;
+  border-radius: 22px;
+  text-align: center;
+  box-shadow: 0 8px 25px #2563eb30;
+}
+
+.profile-avatar {
+  font-size: 65px;
+  margin-bottom: 10px;
+}
+
+.profile-header h2 {
+  margin: 10px 0;
+}
+
+.profile-header p {
+  opacity: .9;
+  overflow-wrap: anywhere;
+}
+
+.profile-badge {
+  display: inline-block;
+  background: #ffffff25;
+  padding: 8px 15px;
+  border-radius: 30px;
+  font-size: 13px;
+}
+
+.profile-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+  margin: 22px 0;
+}
+
+.profile-stat {
+  background: var(--card-bg);
+  color: var(--card-color);
+  border: 1px solid var(--border);
+  padding: 22px;
+  border-radius: 18px;
+  text-align: center;
+  box-shadow: 0 4px 15px #00000012;
+}
+
+.profile-stat span {
+  font-size: 28px;
+}
+
+.profile-stat h2 {
+  color: var(--main-color);
+  font-size: 28px;
+  margin: 8px 0;
+}
+
+.profile-stat p {
+  color: var(--muted);
+  margin: 0;
+}
+
+.profile-content {
+  background: var(--card-bg);
+  color: var(--card-color);
+  padding: 22px;
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  margin-top: 20px;
+}
+
+.profile-content h3 {
+  margin-top: 0;
+}
+
+@media (max-width: 600px) {
+  .profile-page {
+    padding: 12px;
+  }
+
+  .profile-stats {
+    gap: 10px;
+  }
+}
