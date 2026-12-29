@@ -1789,14 +1789,29 @@ async function loadMarketplaceListings() {
       service: "خدمة"
     };
 
-    card.append(
-      textElement("h3", item.title),
-      textElement("p", item.description || ""),
-      textElement("p", types[item.listing_type] || "عرض"),
-      textElement(
-        "strong",
-        Number(item.price).toFixed(2) + " دينار أردني"
-      )
+  if (item.image_url) {
+  const image = document.createElement("img");
+
+  image.src = item.image_url;
+  image.alt = item.title;
+  image.style.width = "100%";
+  image.style.height = "200px";
+  image.style.objectFit = "cover";
+  image.style.borderRadius = "12px";
+  image.style.marginBottom = "12px";
+
+  card.appendChild(image);
+}
+
+card.append(
+  textElement("h3", item.title),
+  textElement("p", item.description || ""),
+  textElement("p", types[item.listing_type] || "عرض"),
+  textElement(
+    "strong",
+    Number(item.price).toFixed(2) + " دينار أردني"
+  )
+);
     );
 
     container.appendChild(card);
