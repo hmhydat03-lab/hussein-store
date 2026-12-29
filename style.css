@@ -1260,6 +1260,20 @@ body.dark-mode select {
 #adminPage .admin-stat:nth-child(3) {
   border-top-color: #16a34a;
 }
+/* رسالة الترحيب في لوحة المدير */
+
+#adminPage .admin-welcome {
+  text-align: center;
+  font-size: 16px;
+  line-height: 1.9;
+  color: var(--card-color);
+  opacity: 0.85;
+  margin: 15px auto 25px;
+  padding: 15px;
+  background: var(--border);
+  border-radius: 12px;
+  max-width: 700px;
+}
 
 #adminUsers > *,
 #adminSubmissions > * {
