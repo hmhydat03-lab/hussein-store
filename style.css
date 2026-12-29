@@ -1172,3 +1172,68 @@ body.dark-mode select {
   font-size: 13px;
   margin: 0;
 }
+/* =========================
+   تحسين لوحة تحكم المدير
+========================= */
+
+#adminPage {
+  padding: 25px;
+  margin: 25px auto;
+  background: var(--card-bg);
+  color: var(--card-color);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: 0 5px 20px #00000010;
+}
+
+#adminPage h2 {
+  text-align: center;
+  margin-bottom: 25px;
+  font-size: 27px;
+  font-weight: 800;
+}
+
+#adminPage .admin-stat {
+  border-radius: 15px;
+  padding: 20px;
+  text-align: center;
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+#adminPage .admin-stat:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 18px #00000012;
+}
+
+#adminPage input,
+#adminPage button {
+  border-radius: 10px;
+  padding: 11px 15px;
+  font-family: inherit;
+}
+
+#adminPage input {
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+  color: var(--card-color);
+  width: 100%;
+  max-width: 400px;
+  margin: 10px 0 20px;
+}
+
+#adminPage button {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+#adminUsers,
+#adminSubmissions {
+  margin-top: 15px;
+}
+
+#adminUsers > *,
+#adminSubmissions > * {
+  margin-bottom: 12px;
+}
