@@ -1789,29 +1789,14 @@ async function loadMarketplaceListings() {
       service: "خدمة"
     };
 
-  if (item.image_url) {
-  const image = document.createElement("img");
-
-  image.src = item.image_url;
-  image.alt = item.title;
-  image.style.width = "100%";
-  image.style.height = "200px";
-  image.style.objectFit = "cover";
-  image.style.borderRadius = "12px";
-  image.style.marginBottom = "12px";
-
-  card.appendChild(image);
-}
-
-card.append(
-  textElement("h3", item.title),
-  textElement("p", item.description || ""),
-  textElement("p", types[item.listing_type] || "عرض"),
-  textElement(
-    "strong",
-    Number(item.price).toFixed(2) + " دينار أردني"
-  )
-);
+    card.append(
+      textElement("h3", item.title),
+      textElement("p", item.description || ""),
+      textElement("p", types[item.listing_type] || "عرض"),
+      textElement(
+        "strong",
+        Number(item.price).toFixed(2) + " دينار أردني"
+      )
     );
 
     container.appendChild(card);
@@ -1858,74 +1843,32 @@ if (sellerListingForm) {
       'button[type="submit"]'
     );
 
-   submitButton.disabled = true;
-message.textContent = "جارٍ إرسال العرض للمراجعة...";
+    submitButton.disabled = true;
+    message.textContent = "جارٍ إرسال العرض للمراجعة...";
 
-const imageFile = $("listingImage")?.files?.[0] || null;
-let imageUrl = null;
+    const { error } = await supabaseClient
+      .from("marketplace_listings")
+      .insert({
+        seller_id: user.id,
+        title,
+        description,
+        price,
+        listing_type: listingType,
+        status: "pending"
+      });
 
-if (imageFile) {
-  if (!imageFile.type.startsWith("image/")) {
-    message.textContent = "الملف يجب أن يكون صورة.";
     submitButton.disabled = false;
-    return;
-  }
 
-  if (imageFile.size > 5 * 1024 * 1024) {
-    message.textContent = "حجم الصورة يجب ألا يتجاوز 5 ميجابايت.";
-    submitButton.disabled = false;
-    return;
-  }
+    if (error) {
+      console.error("Listing error:", error);
+      message.textContent = "تعذر إرسال العرض: " + error.message;
+      return;
+    }
 
-  const extension = imageFile.name.split(".").pop().toLowerCase();
-  const filePath =
-    user.id + "/marketplace/" + Date.now() + "." + extension;
+    sellerListingForm.reset();
+    message.textContent = "تم إرسال العرض! بانتظار موافقة المدير.";
 
-  message.textContent = "جارٍ رفع الصورة...";
-
-  const { error: uploadError } = await supabaseClient
-    .storage
-    .from("community-content")
-    .upload(filePath, imageFile);
-
-  if (uploadError) {
-    message.textContent = "فشل رفع الصورة: " + uploadError.message;
-    submitButton.disabled = false;
-    return;
-  }
-
-  const { data: publicData } = supabaseClient
-    .storage
-    .from("community-content")
-    .getPublicUrl(filePath);
-
-  imageUrl = publicData.publicUrl;
-}
-
-const { error } = await supabaseClient
-  .from("marketplace_listings")
-  .insert({
-    seller_id: user.id,
-    title,
-    description,
-    price,
-    listing_type: listingType,
-    image_url: imageUrl,
-    status: "pending"
-  });
-
-submitButton.disabled = false;
-
-if (error) {
-  console.error("Listing error:", error);
-  message.textContent = "تعذر إرسال العرض: " + error.message;
-  return;
-}
-
-sellerListingForm.reset();
-message.textContent = "تم إرسال العرض! بانتظار موافقة المدير.";
-
-alert("تم إرسال عرضك للمراجعة بنجاح!");
+    alert("تم إرسال عرضك للمراجعة بنجاح!");
   };
 }
 // ========================================
