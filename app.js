@@ -1640,13 +1640,14 @@ async function showPage() {
   }
 
   const pageElements = {
-    games: $("gamesPage"),
-    apps: $("appsPage"),
-    photos: $("photosPage"),
-    videos: $("videosPage"),
-    favorites: $("favorites"),
-    profile: $("profilePage")
-  };
+  games: $("gamesPage"),
+  apps: $("appsPage"),
+  photos: $("photosPage"),
+  videos: $("videosPage"),
+  favorites: $("favorites"),
+  profile: $("profilePage"),
+  marketplace: $("marketplacePage")
+};
 
   Object.values(pageElements).forEach(element => {
     if (element) element.style.display = "none";
