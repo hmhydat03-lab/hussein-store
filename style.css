@@ -1379,3 +1379,40 @@ body.dark-mode select {
   color: #b91c1c;
   background: #fee2e2;
 }
+/* تحسين بطاقات الأقسام الرئيسية */
+
+#categories .tile {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  padding: 25px;
+  min-height: 210px;
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+
+#categories .tile:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 25px #00000018;
+}
+
+#categories .tile .symbol {
+  font-size: 38px;
+  margin-bottom: 15px;
+}
+
+#categories .tile h3 {
+  font-size: 21px;
+  font-weight: 900;
+  margin-bottom: 8px;
+}
+
+#categories .tile p {
+  line-height: 1.8;
+  opacity: .85;
+}
+
+#categories .tile span {
+  display: inline-block;
+  margin-top: 12px;
+  font-weight: 800;
+}
