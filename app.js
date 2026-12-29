@@ -1392,6 +1392,7 @@ adminPage.style.color = "#202534";
   submissionsBox.textContent = "جارٍ تحميل المنشورات...";
 
   await loadAdminUsers();
+  await loadAdminMarketplaceListings();
 
   const { data, error } = await supabaseClient
     .from("submissions")
