@@ -1941,7 +1941,20 @@ if ($("marketRejected")) {
       textElement("p", item.description || ""),
       textElement("p", "النوع: " + (types[item.listing_type] || "عرض")),
       textElement("p", "السعر: " + Number(item.price).toFixed(2) + " دينار أردني"),
-      textElement("p", "الحالة: " + item.status)
+     (() => {
+  const status = textElement(
+    "p",
+    "الحالة: " +
+    ({
+      pending: "🟠 قيد المراجعة",
+      approved: "🟢 مقبول",
+      rejected: "🔴 مرفوض"
+    }[item.status] || item.status)
+  );
+
+  status.classList.add("admin-status", "status-" + item.status);
+  return status;
+})()
     );
 
     if (item.status !== "approved") {
