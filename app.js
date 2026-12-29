@@ -1626,7 +1626,7 @@ async function showPage() {
   const adminPage = $("adminPage");
 
   const isAdmin = page === "admin";
-  const isHome = page === "home";
+ const isHome = page === "home" || page === "categories";
 
   // التحقق من المدير قبل إخفاء المتجر
   if (isAdmin) {
