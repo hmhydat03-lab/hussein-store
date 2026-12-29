@@ -1468,3 +1468,11 @@ body.dark-mode select {
     font-size: 15px;
   }
 }
+/* إصلاح الانتقال إلى الأقسام */
+#categories {
+  scroll-margin-top: 90px;
+}
+
+html {
+  scroll-behavior: smooth;
+}
