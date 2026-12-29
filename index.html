@@ -418,7 +418,71 @@
       <h2 data-ar="مفضلاتي ❤️" data-en="My Favorites ❤️">مفضلاتي ❤️</h2>
       <div id="favoritesList"></div>
     </section>
+<!-- سوق HUSSEIN STORE -->
+<section id="marketplacePage" style="display:none; max-width:1100px; margin:30px auto; padding:20px;">
 
+  <h2 style="text-align:center;">🛍️ سوق HUSSEIN STORE</h2>
+
+  <p style="text-align:center;">
+    اكتشف المنتجات والخدمات المعروضة من البائعين
+  </p>
+
+  <div style="text-align:center; margin:20px 0;">
+    <button id="showSellerForm" type="button">
+      ➕ أضف منتج أو خدمة
+    </button>
+  </div>
+
+  <div id="sellerFormContainer" style="display:none; background:var(--card-bg); padding:20px; border-radius:15px; margin-bottom:25px;">
+
+    <h3>إضافة عرض جديد</h3>
+
+    <form id="sellerListingForm">
+
+      <input
+        id="listingTitle"
+        type="text"
+        placeholder="اسم المنتج أو الخدمة"
+        maxlength="100"
+        required
+      >
+
+      <textarea
+        id="listingDescription"
+        placeholder="اكتب وصف المنتج أو الخدمة"
+        required
+      ></textarea>
+
+      <input
+        id="listingPrice"
+        type="number"
+        min="0"
+        step="0.01"
+        placeholder="السعر بالدينار الأردني"
+        required
+      >
+
+      <select id="listingType" required>
+        <option value="">اختر نوع العرض</option>
+        <option value="product">منتج حقيقي</option>
+        <option value="digital">منتج رقمي</option>
+        <option value="service">خدمة</option>
+      </select>
+
+      <button type="submit">نشر العرض للمراجعة</button>
+
+      <p id="listingMessage"></p>
+
+    </form>
+  </div>
+
+  <h3>🛒 العروض المتاحة</h3>
+
+  <div id="marketplaceListings" class="cards-grid">
+    جارٍ تحميل العروض...
+  </div>
+
+</section>
    <!-- الملف الشخصي -->
 <section id="profilePage" class="profile-page">
 
