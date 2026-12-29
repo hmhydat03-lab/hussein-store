@@ -1274,6 +1274,40 @@ body.dark-mode select {
   border-radius: 12px;
   max-width: 700px;
 }
+/* تحسين بطاقات المستخدمين في لوحة المدير */
+
+#adminUsers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+
+#adminUsers .card {
+  border-radius: 16px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+  box-shadow: 0 4px 14px #0000000d;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+#adminUsers .card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px #00000014;
+}
+
+#adminUsers .card h3 {
+  font-size: 18px;
+  font-weight: 800;
+  margin-bottom: 14px;
+}
+
+#adminUsers .card p {
+  font-size: 14px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
 
 #adminUsers > *,
 #adminSubmissions > * {
