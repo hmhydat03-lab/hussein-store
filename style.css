@@ -1416,3 +1416,55 @@ body.dark-mode select {
   margin-top: 12px;
   font-weight: 800;
 }
+/* تحسين الواجهة الترحيبية */
+
+.hero {
+  border-radius: 26px;
+  padding: 65px 30px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero h1 {
+  line-height: 1.5;
+  font-weight: 900;
+  letter-spacing: -1px;
+}
+
+.hero p {
+  font-size: 17px;
+  line-height: 2;
+  max-width: 650px;
+  margin: 15px auto 25px;
+}
+
+.hero .cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 14px 27px;
+  border-radius: 14px;
+  font-weight: 800;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.hero .cta:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px #00000020;
+}
+
+@media (max-width: 600px) {
+  .hero {
+    padding: 45px 18px;
+    border-radius: 18px;
+  }
+
+  .hero h1 {
+    font-size: 30px;
+  }
+
+  .hero p {
+    font-size: 15px;
+  }
+}
