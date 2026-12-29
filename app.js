@@ -1688,6 +1688,7 @@ if (page === "photos") loadApprovedImages();
 if (page === "videos") loadApprovedVideos();
 if (page === "favorites") loadFavorites();
 if (page === "profile") loadUserProfile();
+if (page === "marketplace") loadMarketplaceListings();
 
 if (page === "home") loadSiteStats();
   if (page === "upload") {
