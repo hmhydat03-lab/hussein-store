@@ -1870,3 +1870,130 @@ if (sellerListingForm) {
     alert("تم إرسال عرضك للمراجعة بنجاح!");
   };
 }
+// ========================================
+// إدارة عروض السوق - المدير
+// ========================================
+
+async function loadAdminMarketplaceListings() {
+  const box = $("adminMarketplaceListings");
+
+  if (!box) return;
+
+  const user = await getCurrentUser();
+
+  if (!user || user.id !== ADMIN_USER_ID) {
+    box.textContent = "غير مصرح لك بإدارة عروض السوق.";
+    return;
+  }
+
+  box.textContent = "جارٍ تحميل عروض السوق...";
+
+  const { data, error } = await supabaseClient
+    .from("marketplace_listings")
+    .select("id,title,description,price,listing_type,status,seller_id,created_at")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    box.textContent = "تعذر تحميل عروض السوق: " + error.message;
+    return;
+  }
+
+  box.replaceChildren();
+
+  if (!data || data.length === 0) {
+    box.textContent = "لا توجد عروض في السوق حالياً.";
+    return;
+  }
+
+  const types = {
+    product: "منتج حقيقي",
+    digital: "منتج رقمي",
+    service: "خدمة"
+  };
+
+  data.forEach(item => {
+    const card = createCard();
+
+    card.append(
+      textElement("h3", item.title),
+      textElement("p", item.description || ""),
+      textElement("p", "النوع: " + (types[item.listing_type] || "عرض")),
+      textElement("p", "السعر: " + Number(item.price).toFixed(2) + " دينار أردني"),
+      textElement("p", "الحالة: " + item.status)
+    );
+
+    if (item.status !== "approved") {
+      const approve = textElement("button", "✅ موافقة");
+      approve.type = "button";
+
+      approve.addEventListener("click", async () => {
+        approve.disabled = true;
+
+        const { error } = await supabaseClient
+          .from("marketplace_listings")
+          .update({ status: "approved" })
+          .eq("id", item.id);
+
+        if (error) {
+          showMessage("فشلت الموافقة: " + error.message);
+          approve.disabled = false;
+          return;
+        }
+
+        await loadAdminMarketplaceListings();
+      });
+
+      card.appendChild(approve);
+    }
+
+    if (item.status !== "rejected") {
+      const reject = textElement("button", "❌ رفض");
+      reject.type = "button";
+
+      reject.addEventListener("click", async () => {
+        if (!confirm("هل تريد رفض هذا العرض؟")) return;
+
+        reject.disabled = true;
+
+        const { error } = await supabaseClient
+          .from("marketplace_listings")
+          .update({ status: "rejected" })
+          .eq("id", item.id);
+
+        if (error) {
+          showMessage("فشل الرفض: " + error.message);
+          reject.disabled = false;
+          return;
+        }
+
+        await loadAdminMarketplaceListings();
+      });
+
+      card.appendChild(reject);
+    }
+
+    const remove = textElement("button", "🗑️ حذف");
+
+    remove.addEventListener("click", async () => {
+      if (!confirm("هل تريد حذف هذا العرض نهائياً؟")) return;
+
+      remove.disabled = true;
+
+      const { error } = await supabaseClient
+        .from("marketplace_listings")
+        .delete()
+        .eq("id", item.id);
+
+      if (error) {
+        showMessage("فشل الحذف: " + error.message);
+        remove.disabled = false;
+        return;
+      }
+
+      await loadAdminMarketplaceListings();
+    });
+
+    card.appendChild(remove);
+    box.appendChild(card);
+  });
+}
