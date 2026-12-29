@@ -1897,6 +1897,27 @@ async function loadAdminMarketplaceListings() {
   if (error) {
     box.textContent = "تعذر تحميل عروض السوق: " + error.message;
     return;
+    // تحديث إحصائيات السوق
+const listings = data || [];
+
+if ($("marketTotal")) {
+  $("marketTotal").textContent = listings.length;
+}
+
+if ($("marketPending")) {
+  $("marketPending").textContent =
+    listings.filter(item => item.status === "pending").length;
+}
+
+if ($("marketApproved")) {
+  $("marketApproved").textContent =
+    listings.filter(item => item.status === "approved").length;
+}
+
+if ($("marketRejected")) {
+  $("marketRejected").textContent =
+    listings.filter(item => item.status === "rejected").length;
+}
   }
 
   box.replaceChildren();
