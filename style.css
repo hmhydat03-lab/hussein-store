@@ -1232,6 +1232,34 @@ body.dark-mode select {
 #adminSubmissions {
   margin-top: 15px;
 }
+/* ألوان إحصائيات لوحة المدير */
+
+#adminTotal {
+  color: #2563eb;
+  font-weight: 900;
+}
+
+#adminPending {
+  color: #d97706;
+  font-weight: 900;
+}
+
+#adminApproved {
+  color: #16a34a;
+  font-weight: 900;
+}
+
+#adminPage .admin-stat {
+  border-top: 4px solid #2563eb;
+}
+
+#adminPage .admin-stat:nth-child(2) {
+  border-top-color: #d97706;
+}
+
+#adminPage .admin-stat:nth-child(3) {
+  border-top-color: #16a34a;
+}
 
 #adminUsers > *,
 #adminSubmissions > * {
