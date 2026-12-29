@@ -1748,3 +1748,125 @@ supabaseClient.auth.onAuthStateChange((event, session) => {
 });
 
 initializeStore();
+// ========================================
+// HUSSEIN STORE - MARKETPLACE
+// ========================================
+
+// عرض المنتجات والخدمات
+async function loadMarketplaceListings() {
+  const container = $("marketplaceListings");
+
+  if (!container) return;
+
+  container.textContent = "جارٍ تحميل العروض...";
+
+  const { data, error } = await supabaseClient
+    .from("marketplace_listings")
+    .select("*")
+    .eq("status", "approved")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("Marketplace error:", error);
+    container.textContent = "تعذر تحميل العروض حالياً.";
+    return;
+  }
+
+  container.replaceChildren();
+
+  if (!data || data.length === 0) {
+    container.textContent = "لا توجد عروض متاحة حالياً.";
+    return;
+  }
+
+  data.forEach(item => {
+    const card = createCard();
+
+    const types = {
+      product: "منتج حقيقي",
+      digital: "منتج رقمي",
+      service: "خدمة"
+    };
+
+    card.append(
+      textElement("h3", item.title),
+      textElement("p", item.description || ""),
+      textElement("p", types[item.listing_type] || "عرض"),
+      textElement(
+        "strong",
+        Number(item.price).toFixed(2) + " دينار أردني"
+      )
+    );
+
+    container.appendChild(card);
+  });
+}
+
+// إظهار نموذج البائع
+const showSellerForm = $("showSellerForm");
+const sellerFormContainer = $("sellerFormContainer");
+
+if (showSellerForm && sellerFormContainer) {
+  showSellerForm.onclick = () => {
+    const isHidden = sellerFormContainer.style.display === "none";
+    sellerFormContainer.style.display = isHidden ? "block" : "none";
+  };
+}
+
+// استقبال عرض جديد
+const sellerListingForm = $("sellerListingForm");
+
+if (sellerListingForm) {
+  sellerListingForm.onsubmit = async function (event) {
+    event.preventDefault();
+
+    const user = await getCurrentUser();
+
+    if (!user) {
+      alert("سجّل الدخول أولاً لإضافة عرض.");
+      return;
+    }
+
+    const title = $("listingTitle").value.trim();
+    const description = $("listingDescription").value.trim();
+    const price = Number($("listingPrice").value);
+    const listingType = $("listingType").value;
+    const message = $("listingMessage");
+
+    if (!title || !description || !listingType || !Number.isFinite(price) || price < 0) {
+      message.textContent = "تأكد من تعبئة جميع البيانات بشكل صحيح.";
+      return;
+    }
+
+    const submitButton = sellerListingForm.querySelector(
+      'button[type="submit"]'
+    );
+
+    submitButton.disabled = true;
+    message.textContent = "جارٍ إرسال العرض للمراجعة...";
+
+    const { error } = await supabaseClient
+      .from("marketplace_listings")
+      .insert({
+        seller_id: user.id,
+        title,
+        description,
+        price,
+        listing_type: listingType,
+        status: "pending"
+      });
+
+    submitButton.disabled = false;
+
+    if (error) {
+      console.error("Listing error:", error);
+      message.textContent = "تعذر إرسال العرض: " + error.message;
+      return;
+    }
+
+    sellerListingForm.reset();
+    message.textContent = "تم إرسال العرض! بانتظار موافقة المدير.";
+
+    alert("تم إرسال عرضك للمراجعة بنجاح!");
+  };
+}
