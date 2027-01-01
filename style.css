@@ -884,18 +884,20 @@ body.dark-mode select {
 
 @media (max-width: 760px) {
 
-  .top {
-    padding: 0 5%;
-    height: 65px;
-  }
+ .top {
+  padding: 0 5%;
+  min-height: 68px;
+  gap: 10px;
+}
 
-  .top nav {
-    display: none;
-  }
+.top nav {
+  display: none;
+}
 
-  .brand {
-    font-size: 17px;
-  }
+.brand {
+  font-size: 17px;
+  gap: 7px;
+}
 
   .hero {
     padding: 75px 7%;
