@@ -1025,7 +1025,16 @@ body.dark-mode select {
   width: 55px;
   height: 55px;
   object-fit: contain;
-  border-radius: 10px;
+  border-radius: 12px;
+  padding: 3px;
+  border: 1px solid #8b5cf655;
+  box-shadow: 0 0 12px #8b5cf640;
+  transition: .3s ease;
+}
+
+.brand:hover .brand-logo {
+  transform: rotate(-4deg) scale(1.05);
+  box-shadow: 0 0 18px #8b5cf680;
 }
 /* تصميم الملف الشخصي */
 .profile-page {
