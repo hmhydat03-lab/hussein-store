@@ -1476,29 +1476,34 @@ body.dark-mode select {
 html {
   scroll-behavior: smooth;
 }
-/* الصورة المتحركة في الواجهة الرئيسية */
+/* الصورة المتحركة بعرض الشاشة */
 .hero-animation {
-  width: 100%;
-  max-width: 750px;
-  margin: 35px auto 10px;
+  width: calc(100% + 60px);
+  max-width: none;
+  margin: 35px -30px 10px;
   position: relative;
   z-index: 2;
   overflow: hidden;
-  border-radius: 22px;
-  border: 1px solid #8b5cf6;
-  box-shadow: 0 12px 35px #6366f155;
+  border-radius: 0;
+  border: none;
+  box-shadow: none;
 }
 
 .hero-animation img {
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 22px;
+  border-radius: 0;
 }
 
 @media (max-width: 600px) {
   .hero-animation {
-    margin-top: 25px;
-    border-radius: 15px;
+    width: calc(100% + 36px);
+    margin: 25px -18px 10px;
+  }
+}
+@media (max-width: 600px) {
+  .hero-animation img {
+    height: 280px;
   }
 }
