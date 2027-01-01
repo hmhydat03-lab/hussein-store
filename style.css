@@ -1384,10 +1384,50 @@ body.dark-mode select {
 #categories .tile {
   position: relative;
   overflow: hidden;
-  border-radius: 20px;
-  padding: 25px;
-  min-height: 210px;
-  transition: transform .25s ease, box-shadow .25s ease;
+  border-radius: 24px;
+  padding: 28px;
+  min-height: 230px;
+  border: 1px solid #8b5cf655;
+  box-shadow: 0 6px 20px #00000012;
+  transition: transform .3s ease, box-shadow .3s ease,
+              border-color .3s ease;
+  isolation: isolate;
+}
+
+#categories .tile:hover {
+  transform: translateY(-7px);
+  border-color: #8b5cf6;
+  box-shadow:
+    0 12px 28px #8b5cf633,
+    0 0 18px #8b5cf622;
+}
+
+#categories .tile .symbol {
+  font-size: 42px;
+  margin-bottom: 18px;
+  display: inline-block;
+  transition: transform .3s ease;
+}
+
+#categories .tile:hover .symbol {
+  transform: scale(1.12) rotate(-5deg);
+}
+
+#categories .tile h3 {
+  font-size: 22px;
+  font-weight: 900;
+  margin-bottom: 10px;
+}
+
+#categories .tile p {
+  line-height: 1.9;
+  opacity: .88;
+}
+
+#categories .tile span {
+  display: inline-block;
+  margin-top: 15px;
+  font-weight: 800;
 }
 
 #categories .tile:hover {
