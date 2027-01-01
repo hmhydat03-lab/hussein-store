@@ -206,33 +206,42 @@ body:not(.dark-mode) .close {
 
 .top nav {
   display: flex;
-  gap: 30px;
+  align-items: center;
+  gap: 12px;
 }
 
 .top nav a {
   color: #c4c9d5;
   text-decoration: none;
   font-size: 14px;
-  transition: .2s ease;
+  font-weight: 700;
+  padding: 10px 15px;
+  border-radius: 10px;
+  transition: .25s ease;
 }
 
 .top nav a:hover {
   color: white;
+  background: #8b5cf625;
+  transform: translateY(-2px);
 }
 
 .login {
-  border: 0;
+  border: 1px solid #ffffff25;
   border-radius: 12px;
-  padding: 10px 20px;
-  background: var(--main-color);
+  padding: 11px 22px;
+  background: linear-gradient(135deg, var(--main-color), #7c3aed);
   color: white;
   font: 700 14px Cairo;
   cursor: pointer;
+  transition: .25s ease;
+  box-shadow: 0 4px 15px #7c3aed35;
 }
 
 .login:hover {
-  filter: brightness(1.12);
+  filter: brightness(1.15);
   transform: translateY(-2px);
+  box-shadow: 0 7px 20px #7c3aed55;
 }
 
 /* =========================
