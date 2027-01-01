@@ -606,12 +606,21 @@ body:not(.dark-mode) .tile span {
 .card img,
 .card video {
   width: 100%;
-  max-height: 300px;
+  max-height: 320px;
   object-fit: cover;
   border-radius: 16px;
   display: block;
   margin-bottom: 14px;
+  background: #111827;
   transition: transform .4s ease, filter .4s ease;
+}
+
+@media (max-width: 600px) {
+  .card img,
+  .card video {
+    max-height: 240px;
+    border-radius: 14px;
+  }
 }
 
 .card:hover img {
