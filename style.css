@@ -425,19 +425,37 @@ body:not(.dark-mode) .tile:hover {
 }
 
 .tile h3 {
-  font-size: 20px;
-  margin: 8px 0 0;
+  font-size: 21px;
+  font-weight: 900;
+  margin: 10px 0 5px;
+  transition: .3s ease;
 }
 
 .tile p {
   color: #b4bac9;
   font-size: 13px;
-  margin: 3px 0 15px;
+  line-height: 1.8;
+  margin: 5px 0 15px;
 }
 
 .tile span {
+  display: inline-block;
   font-size: 12px;
+  font-weight: 700;
   color: #c5b4ff;
+  transition: .3s ease;
+}
+
+.tile:hover h3 {
+  transform: translateX(-3px);
+}
+
+body:not(.dark-mode) .tile p {
+  color: #687386;
+}
+
+body:not(.dark-mode) .tile span {
+  color: #7045c5;
 }
 
 /* =========================
@@ -483,13 +501,27 @@ body:not(.dark-mode) .tile:hover {
   width: 100%;
   background: var(--input-bg);
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: 16px;
 
-  padding: 17px 18px;
+  padding: 17px 20px;
   color: var(--input-text);
 
-  font: 14px Cairo;
+  font: 15px Cairo;
   outline: none;
+
+  box-shadow: 0 5px 18px #0000000d;
+  transition: .25s ease;
+}
+
+.search:focus {
+  border-color: #8b5cf6;
+  box-shadow: 0 0 0 4px #8b5cf620;
+  transform: translateY(-2px);
+}
+
+.search::placeholder {
+  color: var(--muted);
+  opacity: .8;
 }
 
 .search:focus {
