@@ -175,22 +175,23 @@ body:not(.dark-mode) .close {
 ========================= */
 
 .top {
-  height: 76px;
+  min-height: 76px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 0 7%;
 
-  border-bottom: 1px solid var(--border);
-  background: rgba(11,13,20,.94);
+  border-bottom: 1px solid #8b5cf633;
+  background: rgba(11, 13, 20, .94);
 
   position: sticky;
   top: 0;
   z-index: 100;
 
-  backdrop-filter: blur(12px);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 5px 25px #00000018;
+  transition: .3s ease;
 }
-
 .brand {
   font-size: 20px;
   font-weight: 900;
