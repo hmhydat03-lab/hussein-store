@@ -643,9 +643,21 @@ body:not(.dark-mode) .tile span {
 }
 
 .card button {
-  margin: 5px 3px;
-  border-radius: 10px;
+  margin: 6px 4px;
+  padding: 11px 17px;
+  border-radius: 12px;
+  font-weight: 800;
+  transition: .25s ease;
 }
+
+.card button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 14px #8b5cf630;
+}
+
+.card button:active {
+  transform: scale(.96);
+}ر
 
 /* =========================
    أزرار عامة
