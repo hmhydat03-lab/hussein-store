@@ -1476,34 +1476,43 @@ body.dark-mode select {
 html {
   scroll-behavior: smooth;
 }
-/* الصورة المتحركة بعرض الشاشة */
+/* الصورة المتحركة - تصميم احترافي */
 .hero-animation {
-  width: calc(100% + 60px);
-  max-width: none;
-  margin: 35px -30px 10px;
+  width: 100%;
+  max-width: 1000px;
+  margin: 40px auto 15px;
   position: relative;
   z-index: 2;
   overflow: hidden;
-  border-radius: 0;
-  border: none;
-  box-shadow: none;
+  border-radius: 24px;
+  border: 1px solid #8b5cf6;
+  box-shadow:
+    0 0 15px #8b5cf655,
+    0 15px 40px #00000025;
+  transition: transform .3s ease, box-shadow .3s ease;
+}
+
+.hero-animation:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    0 0 25px #8b5cf677,
+    0 18px 45px #00000030;
 }
 
 .hero-animation img {
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 0;
+  border-radius: 24px;
 }
 
 @media (max-width: 600px) {
   .hero-animation {
-    width: calc(100% + 36px);
-    margin: 25px -18px 10px;
+    margin: 25px auto 10px;
+    border-radius: 16px;
   }
-}
-@media (max-width: 600px) {
+
   .hero-animation img {
-    height: 280px;
+    border-radius: 16px;
   }
 }
