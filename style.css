@@ -193,11 +193,20 @@ body:not(.dark-mode) .close {
   transition: .3s ease;
 }
 .brand {
-  font-size: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 21px;
   font-weight: 900;
   color: white;
   text-decoration: none;
-  letter-spacing: .5px;
+  letter-spacing: .7px;
+  transition: .3s ease;
+}
+
+.brand:hover {
+  transform: scale(1.04);
+  filter: brightness(1.2);
 }
 
 .brand span {
