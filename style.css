@@ -388,7 +388,17 @@ small {
   border-color: #8b5cf6;
   box-shadow: 0 14px 30px #8b5cf635;
 }
+body:not(.dark-mode) .tile {
+  color: #202534;
+  border-color: #8b5cf640;
+  background: linear-gradient(145deg, #ffffff, #f0ebff);
+  box-shadow: 0 8px 25px #6366f115;
+}
 
+body:not(.dark-mode) .tile:hover {
+  border-color: #8b5cf6;
+  box-shadow: 0 14px 30px #8b5cf630;
+}
 .tile:hover {
   transform: translateY(-5px);
   border-color: var(--main-color);
