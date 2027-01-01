@@ -578,6 +578,11 @@ body:not(.dark-mode) .tile span {
   box-shadow: 0 14px 30px #8b5cf625;
 }
 
+.card:active {
+  transform: scale(0.98);
+  box-shadow: 0 4px 12px #8b5cf620;
+}
+
 .card h3 {
   margin-top: 0;
   margin-bottom: 12px;
