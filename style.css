@@ -367,15 +367,26 @@ small {
 }
 
 .tile {
-  padding: 25px 22px;
-  border-radius: 20px;
-  min-height: 205px;
+  padding: 28px 22px;
+  border-radius: 22px;
+  min-height: 215px;
 
   text-decoration: none;
   color: white;
 
-  border: 1px solid #ffffff12;
-  transition: .2s ease;
+  border: 1px solid #8b5cf640;
+  background: linear-gradient(145deg, #ffffff0d, #8b5cf610);
+
+  box-shadow: 0 8px 25px #00000018;
+  transition: .3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.tile:hover {
+  transform: translateY(-7px);
+  border-color: #8b5cf6;
+  box-shadow: 0 14px 30px #8b5cf635;
 }
 
 .tile:hover {
