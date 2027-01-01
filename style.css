@@ -1199,6 +1199,26 @@ body.dark-mode select {
   .profile-stats {
     gap: 10px;
   }
+
+  #gamesList,
+  #appsList,
+  #photosList,
+  #videosList,
+  #favoritesList,
+  #profilePosts,
+  #results {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .card {
+    padding: 18px;
+    border-radius: 18px;
+  }
+
+  .card h3 {
+    font-size: 18px;
+  }
 }
 /* الصورة الشخصية */
 .profile-avatar {
